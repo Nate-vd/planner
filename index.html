@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f4e9cd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, retro, a field log
+   IDEA: an expedition logbook for the week, pinned to a parchment chart table
+   PICTURE: the week itself, seven ruled day panels of index cards
+   COLOUR and TYPE: parchment, dark ink, rust stamp, green for done; Bungee + VT323
+   LAYOUT: title strip, want-to-do list beside the week, habits below; stacks on phone */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4e9cd,#1d1712);--paper:light-dark(#f8f0dc,#2b2118);
+  --ink:light-dark(#2b2118,#f4e9cd);--soft:light-dark(#6a583f,#b9a582);
+  --rule:light-dark(#573923,#a9876a);--red:light-dark(#b8322b,#e0574d);
+  --green:light-dark(#20684b,#5fb38c);--sea:light-dark(#a9c3c9,#36494d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.15 VT323,ui-monospace,Menlo,monospace;overflow-x:clip;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--rule) 10%,transparent) 31px 32px)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.box{background:var(--paper);border:3px double var(--rule);box-shadow:5px 5px 0 var(--rule)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:18px max(3vw,10px) 0;padding:12px 18px}
+h1{margin:0;font:400 clamp(30px,5vw,44px)/1.05 Bungee,VT323,monospace;letter-spacing:.04em}
+h1 small{display:block;font:20px VT323,monospace;color:var(--red);margin-top:4px}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav b{font-weight:400;font-size:22px;min-width:10ch;text-align:center}
+.btn{height:40px;min-width:40px;padding:0 10px;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:22px}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.stats{color:var(--soft);width:100%}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;padding:22px max(3vw,10px)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.col{display:flex;flex-direction:column}
+.col h2{margin:0;padding:8px 10px;font:400 16px Bungee,monospace;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--rule)}
+.col h2 span{font:20px VT323,monospace;color:var(--soft)}
+.col.today{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.col.today h2,.col.today h2 span{color:var(--red)}
+.col.want h2{color:var(--green)}
+.list{flex:1;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:90px}
+.col.over{background:color-mix(in srgb,var(--sea) 40%,transparent);outline:2px dashed var(--rule);outline-offset:-7px}
+.card{position:relative;display:flex;gap:6px;align-items:flex-start;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
+  padding:5px 26px 5px 6px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card .t{flex:1;overflow-wrap:anywhere;cursor:text}
+.card.done .t{text-decoration:line-through;text-decoration-color:var(--green);color:var(--soft)}
+.card.lift{opacity:.35}
+.ghost{position:fixed;pointer-events:none;z-index:9;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink);margin:0}
+.ck{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--ink);background:var(--paper);cursor:pointer;display:grid;place-content:center}
+.ck:checked::after{content:"✕";color:var(--green);font-size:18px;line-height:1}
+.tag{display:inline-block;margin-left:4px;padding:0 4px;font-size:16px;color:#f8f0dc;background:var(--c)}
+.x{position:absolute;top:1px;right:1px;width:26px;height:26px;border:0;background:none;color:var(--soft);font-size:22px;line-height:1;padding:0}
+.x:hover,.x:focus-visible{color:var(--red)}
+.edit{width:100%;border:0;outline:0;background:none;padding:0;font-size:20px}
+form{display:flex;padding:0 8px 8px}
+form input{flex:1;height:38px;padding:0 8px;background:transparent;border:2px dashed color-mix(in srgb,var(--rule) 55%,transparent);font-size:18px}
+form input:focus{border-style:solid;background:var(--bg)}
+.hint{color:var(--soft);font-size:17px;padding:0 10px 10px;margin:0}
+.habits{margin:0 max(3vw,10px) 30px;padding:10px 14px 14px;overflow-x:auto}
+.habits h2{margin:0 0 6px;font:400 18px Bungee,monospace;color:var(--rule)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px;text-align:center;border-bottom:1px dashed color-mix(in srgb,var(--rule) 40%,transparent)}
+th{font-weight:400;color:var(--soft)}th.today{color:var(--red)}
+td:first-child,th:first-child{text-align:left;width:30%;white-space:nowrap}
+td:last-child{color:var(--soft);white-space:nowrap}
+.habits .ck{width:26px;height:26px;margin:auto}
+.habits .x{position:static;display:inline;vertical-align:middle}
+.habits form{padding:8px 0 0;max-width:340px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+dialog{width:min(360px,calc(100% - 32px));padding:16px;color:var(--ink)}
+dialog::backdrop{background:#2b211899}
+dialog h2{margin:0 0 10px;font:400 18px Bungee,monospace}
+#auth{display:grid;gap:10px;padding:0}
+#auth input{height:44px;border-style:solid}
+#auth .row{display:flex;gap:8px;flex-wrap:wrap}
+#msg{color:var(--soft);margin:0}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr)}.list{min-height:0}.list:empty{padding:4px}td:first-child,th:first-child{width:auto}.habits .ck{width:24px;height:24px}th,td{padding:4px 2px}}
+</style>
+</head>
+<body>
+<header class="box">
+  <h1>Planner<small>Weekly field log</small></h1>
+  <div class="nav"><button class="btn" id="prev" aria-label="Previous week">‹</button><b id="range"></b><button class="btn" id="next" aria-label="Next week">›</button><button class="btn" id="now">Today</button><button class="btn" id="sync">Sync</button></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <section class="col want box"><h2>Want to do<span id="wantN"></span></h2><div class="list" data-d=""></div>
+    <form data-d=""><input placeholder="+ add (use #course)" aria-label="Add to want to do"></form>
+    <p class="hint">Drag onto a day to plan it (on phone, hold a moment then drag). Tap text to edit. Unfinished tasks roll over to today.</p></section>
+  <div class="week" id="week"></div>
+</main>
+<section class="habits box"><h2>Daily habits</h2><table id="habits"></table>
+  <form id="addHabit"><input placeholder="+ add habit (use #type)" aria-label="Add habit"></form></section>
+<dialog id="dlg" class="box"><h2>Sync</h2><form id="auth"></form></dialog>
+<script src="supabase.js"></script>
+<script>
+{
+// Sync: fill in from Supabase (Project settings > API). Leave empty to keep everything on this device only.
+const SUPABASE_URL='https://ptpzjoulcossnpnnhwha.supabase.co',SUPABASE_KEY='sb_publishable_JhMCoEme8yGbCdLpbi2gjg_ttlTIE9L';
+const KEY='planner',DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const COLORS=['#b8322b','#20684b','#573923','#3b6f7d','#5d43b5','#7f5a00'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const today=ymd(new Date());
+const monday=d=>add(d,-((d.getDay()+6)%7));
+let start=monday(new Date());
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.tasks)){S={tasks:[
+  {id:1,t:'Read chapter 4',tag:'BIO',date:today,done:false},
+  {id:2,t:'Problem set 3',tag:'MATH',date:ymd(add(new Date(),1)),done:false},
+  {id:3,t:'Start essay outline',tag:'HIST',date:null,done:false},
+  {id:4,t:'Clean desk',tag:'',date:null,done:false}],
+  habits:[{id:5,name:'Anki'}],checks:{}}}
+const roll=()=>S.tasks.forEach(k=>{if(k.date&&!k.done&&k.date<today)k.date=today});
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.updated=Date.now();store();queuePush()};
+roll();store();
+
+const parse=s=>{const m=s.match(/#(\S+)/);return{t:s.replace(/\s*#\S+/g,'').trim()||s.trim(),tag:m?m[1].toUpperCase():''}};
+const color=tag=>COLORS[[...tag].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const tag=t=>t?`<span class="tag" style="--c:${color(t)}">${esc(t)}</span>`:'';
+const card=k=>`<div class="card${k.done?' done':''}" data-id="${k.id}"><input type="checkbox" class="ck" aria-label="Done"${k.done?' checked':''}><span class="t">${esc(k.t)}${tag(k.tag)}</span><button class="x" aria-label="Delete">×</button></div>`;
+const listOf=d=>S.tasks.filter(k=>k.date===d);
+const $=s=>document.querySelector(s);
+
+function render(){
+  const days=DAYS.map((n,i)=>{const d=add(start,i);return{n,d,key:ymd(d)}});
+  const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  $('#range').textContent=`${f(days[0].d)} – ${f(days[6].d)}`;
+  $('#week').innerHTML=days.map(({n,d,key})=>`<section class="col box${key===today?' today':''}"><h2>${n}<span>${key===today?'Today · ':''}${d.getDate()}</span></h2>
+    <div class="list" data-d="${key}">${listOf(key).map(card).join('')}</div>
+    <form data-d="${key}"><input placeholder="+ add" aria-label="Add to ${n}"></form></section>`).join('');
+  const want=listOf(null);
+  $('.want .list').innerHTML=want.map(card).join('');
+  $('#wantN').textContent=want.length;
+  const wk=S.tasks.filter(k=>k.date&&k.date>=days[0].key&&k.date<=days[6].key);
+  $('#stats').textContent=`${wk.filter(k=>k.done).length} of ${wk.length} done this week · ${want.length} waiting`;
+  $('#habits').innerHTML=`<tr><th></th>${days.map(({n,key})=>`<th class="${key===today?'today':''}">${n[0]}</th>`).join('')}<th></th></tr>`+
+    S.habits.map(h=>`<tr data-h="${h.id}"><td>${esc(h.name)}${tag(h.tag)} <button class="x" aria-label="Delete habit">×</button></td>${days.map(({key})=>
+      `<td><input type="checkbox" class="ck" data-d="${key}" aria-label="${esc(h.name)} ${key}"${S.checks[h.id+'|'+key]?' checked':''}></td>`).join('')}
+      <td>${days.filter(({key})=>S.checks[h.id+'|'+key]).length}/7</td></tr>`).join('');
+}
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();if(e.target.id==='auth')return;
+  const inp=e.target.querySelector('input'),v=inp.value.trim();inp.value='';if(!v)return;
+  if(e.target.id==='addHabit'){const h=parse(v);S.habits.push({id:Date.now(),name:h.t,tag:h.tag})}
+  else S.tasks.push({id:Date.now(),...parse(v),date:e.target.dataset.d||null,done:false});
+  const sel=e.target.id?'#addHabit':`form[data-d="${e.target.dataset.d}"]`;
+  save();render();document.querySelector(sel+' input').focus();
+});
+
+document.addEventListener('change',e=>{
+  if(!e.target.matches('.ck'))return;
+  const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
+  if(c)S.tasks.find(k=>k.id==c.dataset.id).done=e.target.checked;
+  else if(h){const key=h.dataset.h+'|'+e.target.dataset.d;if(e.target.checked)S.checks[key]=1;else delete S.checks[key]}
+  save();render();
+});
+
+document.addEventListener('click',e=>{
+  if(e.target.matches('.x')){
+    const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
+    if(c)S.tasks=S.tasks.filter(k=>k.id!=c.dataset.id);
+    else if(h)S.habits=S.habits.filter(x=>x.id!=h.dataset.h);
+    save();render();
+  }else if(e.target.closest('.card .t')&&!moved&&e.target.isConnected)edit(e.target.closest('.card'));
+});
+$('#prev').onclick=()=>{start=add(start,-7);render()};
+$('#next').onclick=()=>{start=add(start,7);render()};
+$('#now').onclick=()=>{start=monday(new Date());render()};
+
+function edit(el){
+  const k=S.tasks.find(k=>k.id==el.dataset.id);
+  const t=el.querySelector('.t');
+  t.innerHTML='<input class="edit">';
+  const inp=t.firstChild;inp.value=k.t+(k.tag?' #'+k.tag:'');inp.focus();
+  let fin=false;
+  const finish=keep=>{if(fin)return;fin=true;if(keep&&inp.value.trim())Object.assign(k,parse(inp.value));save();render()};
+  inp.addEventListener('blur',()=>finish(true));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false)});
+}
+
+// Dragging: mouse drags right away; touch uses touch events and a short hold, so a quick swipe still scrolls.
+let drag=null,moved=false,timer=null;
+const grab=e=>{const el=e.target.closest('.card');return el&&!e.target.closest('input,button')?el:null};
+document.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse'||e.button>0)return;
+  const el=grab(e);if(!el)return;
+  moved=false;drag={el,x:e.clientX,y:e.clientY,on:false};
+});
+document.addEventListener('touchstart',e=>{
+  const el=grab(e);if(!el||e.touches.length>1)return;
+  const t=e.touches[0];moved=false;drag={el,x:t.clientX,y:t.clientY,on:false,touch:true};
+  timer=setTimeout(()=>begin(drag.x,drag.y),200);
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!drag?.touch)return;
+  const t=e.touches[0];
+  if(drag.on){e.preventDefault();move(t.clientX,t.clientY)}
+  else if(Math.hypot(t.clientX-drag.x,t.clientY-drag.y)>8){clearTimeout(timer);drag=null}
+},{passive:false});
+document.addEventListener('touchend',()=>{clearTimeout(timer);if(drag?.touch)end()});
+document.addEventListener('touchcancel',()=>{clearTimeout(timer);if(drag?.touch)end()});
+function begin(x,y){
+  if(!drag)return;
+  const r=drag.el.getBoundingClientRect();
+  drag.on=true;moved=true;if(navigator.vibrate)navigator.vibrate(15);drag.dx=x-r.left;drag.dy=y-r.top;
+  drag.g=drag.el.cloneNode(true);drag.g.classList.add('ghost');drag.g.style.width=r.width+'px';
+  document.body.append(drag.g);drag.el.classList.add('lift');
+  move(x,y);
+  const edge=()=>{if(!drag?.on)return;const v=drag.y<70?-14:drag.y>innerHeight-70?14:0;if(v){scrollBy(0,v);move(drag.x,drag.y)}requestAnimationFrame(edge)};
+  edge();
+}
+function move(x,y){
+  drag.x=x;drag.y=y;
+  drag.g.style.left=x-drag.dx+'px';drag.g.style.top=y-drag.dy+'px';
+  const l=document.elementFromPoint(x,y)?.closest('.col');
+  document.querySelectorAll('.over').forEach(o=>o!==l&&o.classList.remove('over'));
+  l?.classList.add('over');drag.over=l;
+}
+document.addEventListener('pointermove',e=>{
+  if(!drag||drag.touch)return;
+  if(drag.on)return move(e.clientX,e.clientY);
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=6)return;
+  begin(e.clientX,e.clientY);
+});
+function end(){
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(!d.on)return;
+  d.g.remove();
+  if(d.over){
+    const list=d.over.querySelector('.list');
+    const k=S.tasks.find(k=>k.id==d.el.dataset.id);
+    const before=[...list.querySelectorAll('.card:not(.lift)')].find(c=>{const r=c.getBoundingClientRect();return d.y<r.top+r.height/2});
+    S.tasks.splice(S.tasks.indexOf(k),1);
+    k.date=list.dataset.d||null;
+    const i=before?S.tasks.findIndex(x=>x.id==before.dataset.id):S.tasks.length;
+    S.tasks.splice(i,0,k);save();
+  }
+  render();setTimeout(()=>moved=false,50);
+}
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
+
+// --- Sync (last change wins, whole planner at once) ---
+const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let user=null,pushT=null,msg='';
+const status=t=>$('#sync').textContent=t;
+const hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function queuePush(){clearTimeout(pushT);pushT=setTimeout(push,800)}
+async function push(){
+  if(!user)return;
+  const {error}=await sb.from('planner').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
+  status(error?'Offline':'Synced '+hhmm());
+}
+async function pull(){
+  if(!user)return;
+  const {data,error}=await sb.from('planner').select('data').maybeSingle();
+  if(error)return status('Offline');
+  const remote=data?.data;
+  if(remote&&(remote.updated||0)>(S.updated||0)){S=remote;roll();store();render();status('Synced '+hhmm())}
+  else if(!remote||(S.updated||0)>(remote.updated||0))await push();
+  else status('Synced '+hhmm());
+}
+function authUI(){
+  const f=$('#auth');
+  f.innerHTML=!sb?'<p id="msg">Sync is off. Add your Supabase URL and key at the top of the script to turn it on.</p>'
+    :user?`<p id="msg">Signed in as ${esc(user.email)}</p><div class="row"><button class="btn" type="button" data-a="out">Sign out</button></div>`
+    :`<input type="email" name="email" placeholder="Email" autocomplete="email" required><input type="password" name="pw" placeholder="Password" autocomplete="current-password" required minlength="6">
+      <div class="row"><button class="btn" data-a="in">Sign in</button><button class="btn" data-a="up">Create account</button></div><p id="msg">${esc(msg)}</p>`;
+  f.insertAdjacentHTML('beforeend','<div class="row"><button class="btn" type="button" data-a="close">Close</button></div>');
+}
+$('#sync').onclick=()=>{authUI();$('#dlg').showModal()};
+$('#auth').addEventListener('click',async e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  if(a==='close')return $('#dlg').close();
+  if(a==='out'){await sb.auth.signOut();return authUI()}
+  const f=e.target.form;if(!f.reportValidity())return;e.preventDefault();
+  const cred={email:f.email.value.trim(),password:f.pw.value};
+  const {error}=a==='in'?await sb.auth.signInWithPassword(cred):await sb.auth.signUp(cred);
+  msg=error?error.message:a==='up'?'Check your email to confirm, then sign in.':'';
+  if(!error&&a==='in')$('#dlg').close();else authUI();
+});
+if(sb){
+  sb.auth.onAuthStateChange((ev,session)=>{user=session?.user||null;status(user?'Syncing…':'Sign in');if(user)pull()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+  addEventListener('online',pull);
+}else status('Sync off');
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+
+render();
+}
+</script>
+</body>
+</html>
