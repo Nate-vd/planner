@@ -55,8 +55,14 @@ main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;padding:22p
 .grp{position:relative;display:flex;flex-direction:column;gap:8px;border:2px solid var(--c);padding:calc(22px*var(--s)) 6px 6px}
 .gtag{position:absolute;top:0;left:0;padding:0 6px;font-size:calc(16px*var(--s));color:var(--f);background:var(--c)}
 .ghost{position:fixed;pointer-events:none;z-index:9;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink);margin:0}
-.ck{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--ink);background:var(--paper);cursor:pointer;display:grid;place-content:center}
-.ck:checked::after{content:"✕";color:var(--red);font-size:calc(18px*var(--s));line-height:1}
+.ck{appearance:none;position:relative;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--ink);background:var(--paper);cursor:pointer}
+.ck:checked{border-color:var(--red)}
+/* A chunky stamped X that fills the box */
+.ck:checked::after{content:"";position:absolute;inset:1px;
+  background:linear-gradient(45deg,transparent 39%,var(--red) 39% 61%,transparent 61%),linear-gradient(-45deg,transparent 39%,var(--red) 39% 61%,transparent 61%)}
+.ck.pop::after{animation:stamp .22s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.ck.pop::after{animation:none}}
 .tag{display:inline-block;margin-left:4px;padding:0 4px;font-size:calc(16px*var(--s));color:var(--f);background:var(--c)}
 .x{position:absolute;top:1px;right:1px;width:26px;height:26px;border:0;background:none;color:var(--soft);font-size:calc(22px*var(--s));line-height:1;padding:0}
 .x:hover,.x:focus-visible{color:var(--red)}
@@ -80,7 +86,7 @@ th,td{padding:4px;text-align:center;border-bottom:1px dashed color-mix(in srgb,v
 th{font-weight:400;color:var(--soft)}th.today{color:var(--red)}
 td:first-child,th:first-child{text-align:left;width:30%;white-space:nowrap}
 td:last-child{color:var(--soft);white-space:nowrap}
-.habits .ck{width:26px;height:26px;margin:auto}
+.habits .ck{width:34px;height:34px;margin:auto;display:block}
 .habits .x{position:static;display:inline;vertical-align:middle}
 .habits form{padding:8px 0 0;max-width:340px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -114,7 +120,7 @@ dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
   .tabs .on{color:var(--red)}
   body{padding-bottom:90px}
   [data-tab=week] .want,[data-tab=week] .habits,[data-tab=want] .week,[data-tab=want] .habits,[data-tab=habits] main,[data-tab=habits] .dots{display:none}
-  .list{min-height:0}.list:empty{padding:4px}td:first-child,th:first-child{width:auto}.habits .ck{width:24px;height:24px}th,td{padding:4px 2px}}
+  .list{min-height:0}.list:empty{padding:4px}td:first-child,th:first-child{width:auto}.habits .ck{width:30px;height:30px}th,td{padding:4px 2px}}
 </style>
 </head>
 <body>
@@ -229,7 +235,9 @@ document.addEventListener('change',e=>{
   const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
   if(c)S.tasks.find(k=>k.id==c.dataset.id).done=e.target.checked;
   else if(h){const key=h.dataset.h+'|'+e.target.dataset.d;if(e.target.checked)S.checks[key]=1;else delete S.checks[key]}
+  const sel=c?`.card[data-id="${c.dataset.id}"] .ck`:`[data-h="${h.dataset.h}"] .ck[data-d="${e.target.dataset.d}"]`,on=e.target.checked;
   save();render();
+  if(on)document.querySelector(sel)?.classList.add('pop');
 });
 
 document.addEventListener('click',e=>{
