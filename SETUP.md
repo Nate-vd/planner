@@ -38,6 +38,9 @@ From now on, every change Claude pushes goes live within about a minute. The app
 
 ## 4. Sign in
 
+First, in Supabase open **Authentication > URL Configuration**. Set **Site URL** to `https://nate-vd.github.io/planner/` and add the same address under **Redirect URLs**. Otherwise the confirmation email links to localhost.
+
+
 Tap **Sync** in the app's header. Create an account once, confirm it from the email, then sign in with it on each device.
 
 ## 5. Lock it to just you

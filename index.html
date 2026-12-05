@@ -275,19 +275,19 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preve
 
 // --- Sync (last change wins, whole planner at once) ---
 const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let user=null,pushT=null,msg='';
+let user=null,pushT=null,msg='',err='';
 const status=t=>$('#sync').textContent=t;
 const hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function queuePush(){clearTimeout(pushT);pushT=setTimeout(push,800)}
 async function push(){
   if(!user)return;
   const {error}=await sb.from('planner').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
-  status(error?'Offline':'Synced '+hhmm());
+  err=error?.message||'';status(error?'Sync error':'Synced '+hhmm());
 }
 async function pull(){
   if(!user)return;
   const {data,error}=await sb.from('planner').select('data').maybeSingle();
-  if(error)return status('Offline');
+  if(error){err=error.message;return status('Sync error')}
   const remote=data?.data;
   if(remote&&(remote.updated||0)>(S.updated||0)){S=remote;roll();store();render();status('Synced '+hhmm())}
   else if(!remote||(S.updated||0)>(remote.updated||0))await push();
@@ -296,7 +296,7 @@ async function pull(){
 function authUI(){
   const f=$('#auth');
   f.innerHTML=!sb?'<p id="msg">Sync is off. Add your Supabase URL and key at the top of the script to turn it on.</p>'
-    :user?`<p id="msg">Signed in as ${esc(user.email)}</p><div class="row"><button class="btn" type="button" data-a="out">Sign out</button></div>`
+    :user?`<p id="msg">Signed in as ${esc(user.email)}<br>${esc($('#sync').textContent)}${err?': '+esc(err):''}</p><div class="row"><button class="btn" type="button" data-a="now">Sync now</button><button class="btn" type="button" data-a="out">Sign out</button></div>`
     :`<input type="email" name="email" placeholder="Email" autocomplete="email" required><input type="password" name="pw" placeholder="Password" autocomplete="current-password" required minlength="6">
       <div class="row"><button class="btn" data-a="in">Sign in</button><button class="btn" data-a="up">Create account</button></div><p id="msg">${esc(msg)}</p>`;
   f.insertAdjacentHTML('beforeend','<div class="row"><button class="btn" type="button" data-a="close">Close</button></div>');
@@ -315,14 +315,15 @@ $('#auth').addEventListener('click',async e=>{
   const a=e.target.dataset.a;if(!a)return;
   if(a==='close')return $('#dlg').close();
   if(a==='out'){await sb.auth.signOut();return authUI()}
+  if(a==='now'){status('Syncing…');await pull();return authUI()}
   const f=e.target.form;if(!f.reportValidity())return;e.preventDefault();
   const cred={email:f.email.value.trim(),password:f.pw.value};
-  const {error}=a==='in'?await sb.auth.signInWithPassword(cred):await sb.auth.signUp(cred);
+  const {error}=a==='in'?await sb.auth.signInWithPassword(cred):await sb.auth.signUp({...cred,options:{emailRedirectTo:location.origin+location.pathname}});
   msg=error?error.message:a==='up'?'Check your email to confirm, then sign in.':'';
   if(!error&&a==='in')$('#dlg').close();else authUI();
 });
 if(sb){
-  sb.auth.onAuthStateChange((ev,session)=>{user=session?.user||null;status(user?'Syncing…':'Sign in');if(user)pull()});
+  sb.auth.onAuthStateChange((ev,session)=>{user=session?.user||null;status(user?'Syncing…':'Sign in');if(user)setTimeout(pull)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
   addEventListener('online',pull);
 }else status('Sync off');
