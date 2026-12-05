@@ -1,5 +1,5 @@
 // Offline support: serve saved copies, refresh them in the background. Sync calls always go to the network.
-const CACHE = 'planner-v1';
+const CACHE = 'planner-v2';
 const FILES = ['./', 'index.html', 'supabase.js', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
