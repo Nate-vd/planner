@@ -21,6 +21,7 @@ create table planner (
 alter table planner enable row level security;
 create policy "own row" on planner for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update on public.planner to authenticated;
 ```
 
 3. Open **Project settings > API**, copy the **Project URL** and the **anon public** key, and send both to Claude.
