@@ -150,6 +150,7 @@ dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
   <button class="btn" type="button" id="setx">Close</button>
 </form></dialog>
 <script src="supabase.js"></script>
+<script src="merge.js"></script>
 <script>
 {
 // Sync: fill in from Supabase (Project settings > API). Leave empty to keep everything on this device only.
@@ -171,7 +172,8 @@ let dayIdx=-1; // -1 means: show today
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.tasks)){S={tasks:[
+const blank=()=>({tasks:[],habits:[],checks:{},del:{},seed:true});
+if(!S||!Array.isArray(S.tasks)){S={seed:true,del:{},tasks:[
   {id:1,t:'Read chapter 4',tag:'BIO',date:today,done:false},
   {id:2,t:'Problem set 3',tag:'MATH',date:ymd(add(new Date(),1)),done:false},
   {id:3,t:'Start essay outline',tag:'HIST',date:null,done:false},
@@ -179,7 +181,10 @@ if(!S||!Array.isArray(S.tasks)){S={tasks:[
   habits:[{id:5,name:'Anki'}],checks:{}}}
 const roll=()=>O.roll&&S.tasks.forEach(k=>{if(k.date&&!k.done&&k.date<today)k.date=today});
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const save=()=>{S.updated=Date.now();store();queuePush()};
+const now=()=>Date.now();
+const save=()=>{S.updated=now();delete S.seed;store();queuePush()};
+// Keeps the last 10 copies of this device's planner in case anything goes wrong.
+const backup=()=>{try{const b=JSON.parse(localStorage.getItem('planner-backups')||'[]');b.unshift({at:new Date().toISOString(),data:S});localStorage.setItem('planner-backups',JSON.stringify(b.slice(0,10)))}catch(e){}};
 roll();store();
 
 const parse=s=>{const m=s.match(/#(\S+)/);return{t:s.replace(/\s*#\S+/g,'').trim()||s.trim(),tag:m?m[1].toUpperCase():''}};
@@ -217,15 +222,15 @@ function render(){
   $('#stats').textContent=`${wk.filter(k=>k.done).length} of ${wk.length} done this week · ${want.length} waiting`;
   $('#habits').innerHTML=`<tr><th></th>${days.map(({n,key})=>`<th class="${key===today?'today':''}">${n[0]}</th>`).join('')}<th></th></tr>`+
     S.habits.map(h=>`<tr data-h="${h.id}"><td>${esc(h.name)}${tag(h.tag)} <button class="x" aria-label="Delete habit">×</button></td>${days.map(({key})=>
-      `<td><input type="checkbox" class="ck" data-d="${key}" aria-label="${esc(h.name)} ${key}"${S.checks[h.id+'|'+key]?' checked':''}></td>`).join('')}
-      <td>${days.filter(({key})=>S.checks[h.id+'|'+key]).length}/7</td></tr>`).join('');
+      `<td><input type="checkbox" class="ck" data-d="${key}" aria-label="${esc(h.name)} ${key}"${S.checks[h.id+'|'+key]>0?' checked':''}></td>`).join('')}
+      <td>${days.filter(({key})=>S.checks[h.id+'|'+key]>0).length}/7</td></tr>`).join('');
 }
 
 document.addEventListener('submit',e=>{
   e.preventDefault();if(e.target.id==='auth')return;
   const inp=e.target.querySelector('input'),v=inp.value.trim();inp.value='';if(!v)return;
-  if(e.target.id==='addHabit'){const h=parse(v);S.habits.push({id:Date.now(),name:h.t,tag:h.tag})}
-  else S.tasks.push({id:Date.now(),...parse(v),date:e.target.dataset.d||null,done:false});
+  if(e.target.id==='addHabit'){const h=parse(v);S.habits.push({id:now(),u:now(),name:h.t,tag:h.tag})}
+  else S.tasks.push({id:now(),u:now(),...parse(v),date:e.target.dataset.d||null,done:false});
   const sel=e.target.id?'#addHabit':`form[data-d="${e.target.dataset.d}"]`;
   save();render();document.querySelector(sel+' input').focus();
 });
@@ -233,8 +238,8 @@ document.addEventListener('submit',e=>{
 document.addEventListener('change',e=>{
   if(!e.target.matches('.ck'))return;
   const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
-  if(c)S.tasks.find(k=>k.id==c.dataset.id).done=e.target.checked;
-  else if(h){const key=h.dataset.h+'|'+e.target.dataset.d;if(e.target.checked)S.checks[key]=1;else delete S.checks[key]}
+  if(c)Object.assign(S.tasks.find(k=>k.id==c.dataset.id),{done:e.target.checked,u:now()});
+  else if(h){const key=h.dataset.h+'|'+e.target.dataset.d;S.checks[key]=e.target.checked?now():-now()}
   const sel=c?`.card[data-id="${c.dataset.id}"] .ck`:`[data-h="${h.dataset.h}"] .ck[data-d="${e.target.dataset.d}"]`,on=e.target.checked;
   save();render();
   if(on)document.querySelector(sel)?.classList.add('pop');
@@ -243,8 +248,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   if(e.target.matches('.x')){
     const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
-    if(c)S.tasks=S.tasks.filter(k=>k.id!=c.dataset.id);
-    else if(h)S.habits=S.habits.filter(x=>x.id!=h.dataset.h);
+    (S.del??={});
+    if(c){S.tasks=S.tasks.filter(k=>k.id!=c.dataset.id);S.del['t'+c.dataset.id]=now()}
+    else if(h){S.habits=S.habits.filter(x=>x.id!=h.dataset.h);S.del['h'+h.dataset.h]=now()}
     save();render();
   }else if(e.target.closest('.card .t')&&!moved&&e.target.isConnected)edit(e.target.closest('.card'));
 });
@@ -274,7 +280,7 @@ function edit(el){
   t.innerHTML='<input class="edit">';
   const inp=t.firstChild;inp.value=k.t+(k.tag?' #'+k.tag:'');inp.focus();
   let fin=false;
-  const finish=keep=>{if(fin)return;fin=true;if(keep&&inp.value.trim())Object.assign(k,parse(inp.value));save();render()};
+  const finish=keep=>{if(fin)return;fin=true;if(keep&&inp.value.trim())Object.assign(k,parse(inp.value),{u:now()});save();render()};
   inp.addEventListener('blur',()=>finish(true));
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')finish(true);if(e.key==='Escape')finish(false)});
 }
@@ -333,7 +339,7 @@ function end(){
     const k=S.tasks.find(k=>k.id==d.el.dataset.id);
     const before=list&&[...list.querySelectorAll('.card:not(.lift)')].find(c=>{const r=c.getBoundingClientRect();return d.y<r.top+r.height/2});
     S.tasks.splice(S.tasks.indexOf(k),1);
-    k.date=(list?list.dataset.d:d.over.dataset.drop)||null;
+    k.date=(list?list.dataset.d:d.over.dataset.drop)||null;k.u=now();
     const i=before?S.tasks.findIndex(x=>x.id==before.dataset.id):S.tasks.length;
     S.tasks.splice(i,0,k);save();
   }
@@ -342,25 +348,27 @@ function end(){
 document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
 
-// --- Sync (last change wins, whole planner at once) ---
+// --- Sync: merge this device with the cloud copy, then upload the result ---
 const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,pushT=null,msg='',err='';
 const status=t=>$('#sync').textContent=t;
 const hhmm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-function queuePush(){clearTimeout(pushT);pushT=setTimeout(push,800)}
-async function push(){
-  if(!user)return;
-  const {error}=await sb.from('planner').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
-  err=error?.message||'';status(error?'Sync error':'Synced '+hhmm());
-}
-async function pull(){
+function queuePush(){clearTimeout(pushT);pushT=setTimeout(pull,800)}
+let busy=null,again=false;
+// One sync at a time; a change made during a sync triggers one more.
+function pull(){if(busy){again=true;return busy}return busy=sync().finally(()=>{busy=null;if(again){again=false;pull()}})}
+async function sync(){
   if(!user)return;
   const {data,error}=await sb.from('planner').select('data').maybeSingle();
   if(error){err=error.message;return status('Sync error')}
   const remote=data?.data;
-  if(remote&&(remote.updated||0)>(S.updated||0)){S=remote;roll();store();render();status('Synced '+hhmm())}
-  else if(!remote||(S.updated||0)>(remote.updated||0))await push();
-  else status('Synced '+hhmm());
+  if(remote){
+    // Untouched sample tasks are never merged in or uploaded: the cloud copy replaces them.
+    if(S.seed)S=remote;else{backup();S=mergePlanner(S,remote)}
+    roll();store();render();
+  }else if(S.seed){err='';return status('Synced '+hhmm())}
+  const res=await sb.from('planner').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});
+  err=res.error?.message||'';status(res.error?'Sync error':'Synced '+hhmm());
 }
 function authUI(){
   const f=$('#auth');
@@ -388,7 +396,7 @@ $('#sync').onclick=()=>{authUI();$('#dlg').showModal()};
 $('#auth').addEventListener('click',async e=>{
   const a=e.target.dataset.a;if(!a)return;
   if(a==='close')return $('#dlg').close();
-  if(a==='out'){await sb.auth.signOut();return authUI()}
+  if(a==='out'){await pull();backup();await sb.auth.signOut();S=blank();store();render();return authUI()}
   if(a==='now'){status('Syncing…');await pull();return authUI()}
   const f=e.target.form;if(!f.reportValidity())return;e.preventDefault();
   const cred={email:f.email.value.trim(),password:f.pw.value};

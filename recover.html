@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner recovery</title>
+<style>
+body{margin:0;padding:24px 16px;background:#f4e9cd;color:#2b2118;font:17px/1.5 ui-monospace,Menlo,monospace}
+main{max-width:640px;margin:auto}
+h1{font-size:24px;margin:0 0 12px}
+button{font:inherit;min-height:44px;padding:0 14px;margin:4px 8px 4px 0;background:#2b2118;color:#f4e9cd;border:0;cursor:pointer}
+button:disabled{opacity:.4}
+input{font:inherit;height:44px;padding:0 8px;width:100%;margin:4px 0;border:2px solid #2b2118;background:#fff}
+pre,textarea{width:100%;max-height:240px;overflow:auto;background:#fff;border:2px solid #573923;padding:8px;font:14px ui-monospace,monospace}
+.ok{color:#20684b}.bad{color:#b8322b}
+</style>
+</head>
+<body><main>
+<h1>Planner recovery</h1>
+<p>This page reads the tasks saved on this device and adds them back to your cloud copy. It only adds: nothing on this device or in the cloud gets deleted.</p>
+<p id="local"></p>
+<pre id="list"></pre>
+<div id="login" hidden><p>Sign in with your planner account to restore:</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="in">Sign in</button></div>
+<p><button id="go" disabled>Restore to cloud</button><button id="copy">Copy backup text</button></p>
+<p id="out"></p>
+<textarea id="raw" hidden readonly rows="6"></textarea>
+</main>
+<script src="supabase.js"></script>
+<script src="merge.js"></script>
+<script>
+{
+const URL_='https://ptpzjoulcossnpnnhwha.supabase.co',KEY_='sb_publishable_JhMCoEme8yGbCdLpbi2gjg_ttlTIE9L';
+const $=s=>document.querySelector(s),out=(t,c)=>{$('#out').textContent=t;$('#out').className=c||''};
+const raw=localStorage.getItem('planner');
+let local=null;try{local=JSON.parse(raw)}catch(e){}
+// Keep an untouched copy of what was on this device before anything else happens.
+if(raw&&!localStorage.getItem('planner-rescue'))localStorage.setItem('planner-rescue',raw);
+const tasks=local?.tasks||[];
+$('#local').textContent=local?`This device has ${tasks.length} tasks and ${(local.habits||[]).length} habits saved.`:'No planner data found on this device.';
+$('#list').textContent=tasks.map(k=>`${k.done?'[x]':'[ ]'} ${k.t}${k.tag?' #'+k.tag:''}  ${k.date||'(want to do)'}`).join('\n')||'(none)';
+$('#copy').onclick=()=>{$('#raw').hidden=false;$('#raw').value=raw||'';$('#raw').select();navigator.clipboard?.writeText(raw||'').then(()=>out('Copied. Paste it somewhere safe.','ok'),()=>out('Select the text below and copy it.'))};
+const sb=supabase.createClient(URL_,KEY_);
+let user=null;
+sb.auth.getSession().then(({data})=>{user=data.session?.user||null;$('#login').hidden=!!user;$('#go').disabled=!user||!local});
+$('#in').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error)return out(error.message,'bad');user=data.user;$('#login').hidden=true;$('#go').disabled=!local};
+$('#go').onclick=async()=>{
+  $('#go').disabled=true;out('Restoring…');
+  const {data,error}=await sb.from('planner').select('data').maybeSingle();
+  if(error)return out(error.message,'bad');
+  const merged=data?.data?mergePlanner({...local,updated:Date.now()},data.data):local;
+  delete merged.seed;
+  const res=await sb.from('planner').upsert({user_id:user.id,data:merged,updated_at:new Date().toISOString()});
+  if(res.error)return out(res.error.message,'bad');
+  localStorage.setItem('planner',JSON.stringify(merged));
+  out(`Done. The cloud now has ${merged.tasks.length} tasks. Open the planner and delete any sample tasks you don't want.`,'ok');
+};
+}
+</script>
+</body>
+</html>
