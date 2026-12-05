@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planner</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:calc(20px*var(--s))/1.1
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .box{background:var(--paper);border:3px double var(--rule);box-shadow:5px 5px 0 var(--rule)}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:18px max(3vw,10px) 0;padding:12px 18px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:18px max(2vw,10px) 0;padding:12px 18px}
 h1{margin:0;font:400 clamp(30px,5vw,44px)/1.05 Bungee,VT323,monospace;letter-spacing:.04em}
 h1 small{display:block;font:calc(20px*var(--s)) VT323,monospace;color:var(--red);margin-top:4px}
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -37,16 +37,16 @@ h1 small{display:block;font:calc(20px*var(--s)) VT323,monospace;color:var(--red)
 .btn{height:40px;min-width:40px;padding:0 10px;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:calc(22px*var(--s))}
 .btn:active{transform:translate(2px,2px);box-shadow:none}
 .stats{color:var(--soft);width:100%}
-main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;padding:22px max(3vw,10px)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;padding:22px max(2vw,10px)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .col{display:flex;flex-direction:column}
 .col h2{margin:0;padding:8px 10px;flex-wrap:wrap;gap:0 6px;font:400 calc(16px*var(--s)) Bungee,monospace;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--rule)}
 .col h2 span{font:calc(20px*var(--s)) VT323,monospace;color:var(--soft)}
 .col.today{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
 .col.today h2,.col.today h2 span{color:var(--red)}
 .col.want h2{color:var(--green)}
-.list{flex:1;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:90px}
-.col.over{background:color-mix(in srgb,var(--sea) 40%,transparent);outline:2px dashed var(--rule);outline-offset:-7px}
+.list{flex:1;padding:6px;display:flex;flex-direction:column;gap:8px;min-height:90px}
+.over{background:color-mix(in srgb,var(--sea) 40%,transparent);outline:2px dashed var(--rule);outline-offset:-7px}
 .card{position:relative;display:flex;gap:6px;align-items:flex-start;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
   padding:5px 26px 5px 6px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .card .t{flex:1;overflow-wrap:break-word;cursor:text}
@@ -60,12 +60,20 @@ main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;padding:22p
 .tag{display:inline-block;margin-left:4px;padding:0 4px;font-size:calc(16px*var(--s));color:var(--f);background:var(--c)}
 .x{position:absolute;top:1px;right:1px;width:26px;height:26px;border:0;background:none;color:var(--soft);font-size:calc(22px*var(--s));line-height:1;padding:0}
 .x:hover,.x:focus-visible{color:var(--red)}
+/* With a mouse the delete button only shows on hover, so titles get the full width. */
+@media(hover:hover){.card{padding-right:6px}.card .x{opacity:0;background:var(--bg)}.card:hover .x,.card .x:focus-visible{opacity:1}}
+.fold{float:none;width:30px;height:30px;margin:-4px 0 -4px -4px;border:0;background:none;color:inherit;font-size:calc(22px*var(--s));padding:0}
+.folded main{grid-template-columns:44px minmax(0,1fr)}
+.folded .want>:not(h2){display:none}
+.folded .want h2{writing-mode:vertical-rl;justify-content:flex-start;gap:8px;border:0;padding:8px 4px;align-items:center}
+.folded .fold{margin:0;transform:rotate(180deg)}
+.dots,.tabs{display:none}
 .edit{width:100%;border:0;outline:0;background:none;padding:0;font-size:calc(20px*var(--s))}
 form{display:flex;padding:0 8px 8px}
 form input{flex:1;height:38px;padding:0 8px;background:transparent;border:2px dashed color-mix(in srgb,var(--rule) 55%,transparent);font-size:calc(18px*var(--s))}
 form input:focus{border-style:solid;background:var(--bg)}
 .hint{color:var(--soft);font-size:calc(17px*var(--s));padding:0 10px 10px;margin:0}
-.habits{margin:0 max(3vw,10px) 30px;padding:10px 14px 14px;overflow-x:auto}
+.habits{margin:0 max(2vw,10px) 30px;padding:10px 14px 14px;overflow-x:auto}
 .habits h2{margin:0 0 6px;font:400 calc(18px*var(--s)) Bungee,monospace;color:var(--rule)}
 table{border-collapse:collapse;width:100%}
 th,td{padding:4px;text-align:center;border-bottom:1px dashed color-mix(in srgb,var(--rule) 40%,transparent)}
@@ -90,7 +98,23 @@ dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
 #tagc{display:grid;gap:8px}#tagc:empty{display:none}
 #setf input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
-@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr)}.list{min-height:0}.list:empty{padding:4px}td:first-child,th:first-child{width:auto}.habits .ck{width:24px;height:24px}th,td{padding:4px 2px}}
+@media(max-width:600px){
+  .fold{display:none}.folded main{grid-template-columns:minmax(0,1fr)}.folded .want>:not(h2){display:revert}.folded .want h2{writing-mode:revert;border-bottom:2px solid var(--rule);padding:8px 10px}
+  main{padding-bottom:20px}
+  .week{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc(100% - 8px);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}
+  .week::-webkit-scrollbar{display:none}
+  .week>.col{scroll-snap-align:start;min-height:55vh}
+  .dots{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px max(2vw,10px) 0}
+  .dots button{flex:1;min-width:0;height:48px;display:grid;place-content:center;line-height:1;background:var(--paper);border:2px solid var(--rule);font-size:calc(18px*var(--s))}
+  .dots button small{font-size:calc(14px*var(--s));color:var(--soft)}
+  .dots .today{border-color:var(--red);color:var(--red)}
+  .dots .on{background:var(--ink);color:var(--bg)}.dots .on small{color:var(--bg)}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:3px double var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{flex:1;height:58px;border:0;background:none;font-size:calc(20px*var(--s))}
+  .tabs .on{color:var(--red)}
+  body{padding-bottom:90px}
+  [data-tab=week] .want,[data-tab=week] .habits,[data-tab=want] .week,[data-tab=want] .habits,[data-tab=habits] main,[data-tab=habits] .dots{display:none}
+  .list{min-height:0}.list:empty{padding:4px}td:first-child,th:first-child{width:auto}.habits .ck{width:24px;height:24px}th,td{padding:4px 2px}}
 </style>
 </head>
 <body>
@@ -99,14 +123,16 @@ dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
   <div class="nav"><button class="btn" id="prev" aria-label="Previous week">‹</button><b id="range"></b><button class="btn" id="next" aria-label="Next week">›</button><button class="btn" id="now">Today</button><button class="btn" id="sync">Sync</button><button class="btn" id="setb" aria-label="Settings">⚙&#xFE0E;</button></div>
   <div class="stats" id="stats"></div>
 </header>
+<nav class="dots" id="dots"></nav>
 <main>
-  <section class="col want box"><h2>Want to do<span id="wantN"></span></h2><div class="list" data-d=""></div>
+  <section class="col want box"><h2><button class="fold" id="fold" aria-label="Collapse or expand">«</button>Want to do<span id="wantN"></span></h2><div class="list" data-d=""></div>
     <form data-d=""><input placeholder="+ add (use #course)" aria-label="Add to want to do"></form>
-    <p class="hint">Drag onto a day to plan it (on phone, hold a moment then drag). Tap text to edit. Unfinished tasks roll over to today.</p></section>
+    <p class="hint">Drag onto a day to plan it. On phone, hold a moment, then drop it on a day at the top. Tap text to edit. Unfinished tasks roll over to today.</p></section>
   <div class="week" id="week"></div>
 </main>
 <section class="habits box"><h2>Daily habits</h2><table id="habits"></table>
   <form id="addHabit"><input placeholder="+ add habit (use #type)" aria-label="Add habit"></form></section>
+<nav class="tabs" id="tabs"><button data-tab="week">Week</button><button data-tab="want" data-drop="">Want to do</button><button data-tab="habits">Habits</button></nav>
 <dialog id="dlg" class="box"><h2>Sync</h2><form id="auth"></form></dialog>
 <dialog id="setd" class="box"><h2>Settings</h2><form id="setf">
   <label>Text size<select name="s"><option value="0.85">Small</option><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></label>
@@ -135,6 +161,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
 const today=ymd(new Date());
 const monday=d=>add(d,-((d.getDay()+7-O.ws)%7));
 let start=monday(new Date());
+let dayIdx=-1; // -1 means: show today
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -171,9 +198,12 @@ function render(){
   const days=[0,1,2,3,4,5,6].map(i=>{const d=add(start,i);return{n:NAMES[d.getDay()],d,key:ymd(d)}});
   const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('#range').textContent=`${f(days[0].d)} – ${f(days[6].d)}`;
+  if(dayIdx<0)dayIdx=Math.max(0,days.findIndex(x=>x.key===today));
+  $('#dots').innerHTML=days.map(({n,d,key},i)=>`<button data-i="${i}" data-drop="${key}" class="${key===today?'today':''}${i===dayIdx?' on':''}">${n.slice(0,2)}<small>${d.getDate()}</small></button>`).join('');
   $('#week').innerHTML=days.map(({n,d,key})=>`<section class="col box${key===today?' today':''}"><h2>${n}<span>${key===today?'Today · ':''}${d.getDate()}</span></h2>
     <div class="list" data-d="${key}">${cards(listOf(key))}</div>
     <form data-d="${key}"><input placeholder="+ add" aria-label="Add to ${n}"></form></section>`).join('');
+  showDay();
   const want=listOf(null);
   $('.want .list').innerHTML=cards(want);
   $('#wantN').textContent=want.length;
@@ -210,9 +240,25 @@ document.addEventListener('click',e=>{
     save();render();
   }else if(e.target.closest('.card .t')&&!moved&&e.target.isConnected)edit(e.target.closest('.card'));
 });
-$('#prev').onclick=()=>{start=add(start,-7);render()};
-$('#next').onclick=()=>{start=add(start,7);render()};
-$('#now').onclick=()=>{start=monday(new Date());render()};
+$('#prev').onclick=()=>{start=add(start,-7);dayIdx=0;render()};
+$('#next').onclick=()=>{start=add(start,7);dayIdx=0;render()};
+$('#now').onclick=()=>{start=monday(new Date());dayIdx=-1;setTab('week');render()};
+
+// Phone layout: one day at a time, day buttons on top, tabs at the bottom.
+const week=$('#week');
+function showDay(){if(week.clientWidth)week.scrollLeft=dayIdx*(week.firstElementChild.offsetWidth+8)}
+week.addEventListener('scroll',()=>{
+  const w=week.firstElementChild?.offsetWidth;if(!w)return;
+  dayIdx=Math.round(week.scrollLeft/(w+8));
+  document.querySelectorAll('#dots button').forEach(b=>b.classList.toggle('on',+b.dataset.i===dayIdx));
+});
+function setTab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='week')requestAnimationFrame(showDay)}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+$('#dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;dayIdx=+b.dataset.i;setTab('week');week.scrollTo({left:dayIdx*(week.firstElementChild.offsetWidth+8),behavior:'smooth'})};
+// Mac layout: Want to do can fold away.
+const fold=v=>{document.body.classList.toggle('folded',v);try{localStorage.setItem('planner-fold',v?'1':'')}catch(e){}};
+$('#fold').onclick=()=>fold(!document.body.classList.contains('folded'));
+try{fold(!!localStorage.getItem('planner-fold'))}catch(e){}
 
 function edit(el){
   const k=S.tasks.find(k=>k.id==el.dataset.id);
@@ -259,7 +305,7 @@ function begin(x,y){
 function move(x,y){
   drag.x=x;drag.y=y;
   drag.g.style.left=x-drag.dx+'px';drag.g.style.top=y-drag.dy+'px';
-  const l=document.elementFromPoint(x,y)?.closest('.col');
+  const l=document.elementFromPoint(x,y)?.closest('.col,[data-drop]');
   document.querySelectorAll('.over').forEach(o=>o!==l&&o.classList.remove('over'));
   l?.classList.add('over');drag.over=l;
 }
@@ -277,9 +323,9 @@ function end(){
   if(d.over){
     const list=d.over.querySelector('.list');
     const k=S.tasks.find(k=>k.id==d.el.dataset.id);
-    const before=[...list.querySelectorAll('.card:not(.lift)')].find(c=>{const r=c.getBoundingClientRect();return d.y<r.top+r.height/2});
+    const before=list&&[...list.querySelectorAll('.card:not(.lift)')].find(c=>{const r=c.getBoundingClientRect();return d.y<r.top+r.height/2});
     S.tasks.splice(S.tasks.indexOf(k),1);
-    k.date=list.dataset.d||null;
+    k.date=(list?list.dataset.d:d.over.dataset.drop)||null;
     const i=before?S.tasks.findIndex(x=>x.id==before.dataset.id):S.tasks.length;
     S.tasks.splice(i,0,k);save();
   }
@@ -355,7 +401,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   document.addEventListener('visibilitychange',async()=>{if(document.hidden||!cur)return;const t=await page();if(t&&t!==cur)location.reload()});
 }
 
-applySettings();render();
+applySettings();setTab('week');render();
 }
 </script>
 </body>
