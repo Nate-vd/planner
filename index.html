@@ -338,7 +338,13 @@ if(sb){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
   addEventListener('online',pull);
 }else status('Sync off');
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js');
+  // A home-screen app resumes instead of reloading, so check for a newer version whenever it comes back.
+  const page=()=>fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);
+  let cur;page().then(t=>cur=t);
+  document.addEventListener('visibilitychange',async()=>{if(document.hidden||!cur)return;const t=await page();if(t&&t!==cur)location.reload()});
+}
 
 applySettings();render();
 }

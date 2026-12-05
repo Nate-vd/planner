@@ -1,5 +1,6 @@
-// Offline support: serve saved copies, refresh them in the background. Sync calls always go to the network.
-const CACHE = 'planner-v2';
+// Network first so updates show right away; saved copies are used only when offline.
+// Sync calls to Supabase always go straight to the network.
+const CACHE = 'planner-v3';
 const FILES = ['./', 'index.html', 'supabase.js', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
@@ -9,9 +10,8 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.hostname.endsWith('supabase.co')) return;
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(e.request);
-    const net = fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  const same = url.origin === location.origin;
+  e.respondWith(fetch(same ? new Request(e.request, {cache: 'no-cache'}) : e.request)
+    .then(r => { if (r.ok || r.type === 'opaque') caches.open(CACHE).then(c => c.put(e.request, r.clone())); return r; })
+    .catch(() => caches.match(e.request, {ignoreSearch: true})));
 });
