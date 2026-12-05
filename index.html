@@ -52,6 +52,8 @@ main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;padding:22p
 .card .t{flex:1;overflow-wrap:break-word;hyphens:auto;cursor:text}
 .card.done .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--soft)}
 .card.lift{opacity:.35}
+.grp{position:relative;display:flex;flex-direction:column;gap:8px;border:2px solid var(--c);padding:calc(22px*var(--s)) 6px 6px}
+.gtag{position:absolute;top:0;right:0;padding:0 6px;font-size:calc(16px*var(--s));color:#f8f0dc;background:var(--c)}
 .ghost{position:fixed;pointer-events:none;z-index:9;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink);margin:0}
 .ck{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--ink);background:var(--paper);cursor:pointer;display:grid;place-content:center}
 .ck:checked::after{content:"✕";color:var(--red);font-size:calc(18px*var(--s));line-height:1}
@@ -148,7 +150,16 @@ roll();store();
 const parse=s=>{const m=s.match(/#(\S+)/);return{t:s.replace(/\s*#\S+/g,'').trim()||s.trim(),tag:m?m[1].toUpperCase():''}};
 const color=tag=>COLORS[[...tag].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const tag=t=>t?`<span class="tag" style="--c:${color(t)}">${esc(t)}</span>`:'';
-const card=k=>`<div class="card${k.done?' done':''}" data-id="${k.id}"><input type="checkbox" class="ck" aria-label="Done"${k.done?' checked':''}><span class="t">${esc(k.t)}${tag(k.tag)}</span><button class="x" aria-label="Delete">×</button></div>`;
+const card=(k,g)=>`<div class="card${k.done?' done':''}" data-id="${k.id}"><input type="checkbox" class="ck" aria-label="Done"${k.done?' checked':''}><span class="t">${esc(k.t)}${g?'':tag(k.tag)}</span><button class="x" aria-label="Delete">×</button></div>`;
+// Tasks sharing a tag are drawn together in a box of the tag's colour.
+const cards=list=>{
+  const by={},seen=new Set();list.forEach(k=>(by[k.tag]??=[]).push(k));
+  return list.map(k=>{
+    if(!k.tag||by[k.tag].length<2)return card(k);
+    if(seen.has(k.tag))return '';seen.add(k.tag);
+    return `<div class="grp" style="--c:${color(k.tag)}"><span class="gtag">${esc(k.tag)}</span>${by[k.tag].map(x=>card(x,1)).join('')}</div>`;
+  }).join('');
+};
 const listOf=d=>S.tasks.filter(k=>k.date===d);
 const $=s=>document.querySelector(s);
 
@@ -157,10 +168,10 @@ function render(){
   const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('#range').textContent=`${f(days[0].d)} – ${f(days[6].d)}`;
   $('#week').innerHTML=days.map(({n,d,key})=>`<section class="col box${key===today?' today':''}"><h2>${n}<span>${key===today?'Today · ':''}${d.getDate()}</span></h2>
-    <div class="list" data-d="${key}">${listOf(key).map(card).join('')}</div>
+    <div class="list" data-d="${key}">${cards(listOf(key))}</div>
     <form data-d="${key}"><input placeholder="+ add" aria-label="Add to ${n}"></form></section>`).join('');
   const want=listOf(null);
-  $('.want .list').innerHTML=want.map(card).join('');
+  $('.want .list').innerHTML=cards(want);
   $('#wantN').textContent=want.length;
   const wk=S.tasks.filter(k=>k.date&&k.date>=days[0].key&&k.date<=days[6].key);
   $('#stats').textContent=`${wk.filter(k=>k.done).length} of ${wk.length} done this week · ${want.length} waiting`;
