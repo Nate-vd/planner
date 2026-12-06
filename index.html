@@ -207,6 +207,8 @@ const listOf=d=>S.tasks.filter(k=>k.date===d&&!(O.hide&&k.done));
 const $=s=>document.querySelector(s);
 
 function render(){
+  // Never redraw under a finger: a sync arriving mid-drag waits until the drag ends.
+  if(drag){redraw=true;return}
   const days=[0,1,2,3,4,5,6].map(i=>{const d=add(start,i);return{n:NAMES[d.getDay()],d,key:ymd(d)}});
   const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('#range').textContent=`${f(days[0].d)} – ${f(days[6].d)}`;
@@ -300,7 +302,7 @@ function edit(el){
 }
 
 // Dragging: mouse drags right away; touch uses touch events and a short hold, so a quick swipe still scrolls.
-let drag=null,moved=false,timer=null;
+let drag=null,moved=false,timer=null,redraw=false;
 const grab=e=>{const el=e.target.closest('.card');return el&&!e.target.closest('input,button')?el:null};
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse'||e.button>0)return;
@@ -308,7 +310,9 @@ document.addEventListener('pointerdown',e=>{
   moved=false;drag={el,x:e.clientX,y:e.clientY,on:false};
 });
 document.addEventListener('touchstart',e=>{
-  const el=grab(e);if(!el||e.touches.length>1)return;
+  clearTimeout(timer);
+  if(e.touches.length>1){if(drag)end();return}
+  const el=grab(e);if(!el||drag?.on)return;
   const t=e.touches[0];moved=false;drag={el,x:t.clientX,y:t.clientY,on:false,touch:true};
   timer=setTimeout(()=>begin(drag.x,drag.y),200);
 },{passive:true});
@@ -321,7 +325,8 @@ document.addEventListener('touchmove',e=>{
 document.addEventListener('touchend',()=>{clearTimeout(timer);if(drag?.touch)end()});
 document.addEventListener('touchcancel',()=>{clearTimeout(timer);if(drag?.touch)end()});
 function begin(x,y){
-  if(!drag)return;
+  if(!drag||drag.on||!drag.el.isConnected){drag=null;return}
+  document.querySelectorAll('.ghost').forEach(g=>g.remove());
   const r=drag.el.getBoundingClientRect();
   drag.on=true;moved=true;if(navigator.vibrate)navigator.vibrate(15);drag.dx=x-r.left;drag.dy=y-r.top;
   drag.g=drag.el.cloneNode(true);drag.g.classList.add('ghost');drag.g.style.width=r.width+'px';
@@ -346,20 +351,23 @@ document.addEventListener('pointermove',e=>{
 function end(){
   if(!drag)return;
   const d=drag;drag=null;
-  if(!d.on)return;
-  d.g.remove();
-  if(d.over){
+  // Always clean up, whatever happened during the drag.
+  document.querySelectorAll('.ghost').forEach(g=>g.remove());
+  document.querySelectorAll('.over,.lift').forEach(x=>x.classList.remove('over','lift'));
+  const k=d.on&&S.tasks.find(k=>k.id==d.el.dataset.id);
+  if(k&&d.over?.isConnected){
     const list=d.over.querySelector('.list');
-    const k=S.tasks.find(k=>k.id==d.el.dataset.id);
     const before=list&&[...list.querySelectorAll('.card:not(.lift)')].find(c=>{const r=c.getBoundingClientRect();return d.y<r.top+r.height/2});
     S.tasks.splice(S.tasks.indexOf(k),1);
     k.date=(list?list.dataset.d:d.over.dataset.drop)||null;k.u=now();
     const i=before?S.tasks.findIndex(x=>x.id==before.dataset.id):S.tasks.length;
     S.tasks.splice(i,0,k);save();
   }
-  render();setTimeout(()=>moved=false,50);
+  if(d.on||redraw){redraw=false;render()}setTimeout(()=>moved=false,50);
 }
 document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
+// If the app is left mid-drag, drop nothing and tidy up.
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)end()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
 
 // --- Sync: merge this device with the cloud copy, then upload the result ---
