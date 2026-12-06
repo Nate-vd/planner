@@ -259,7 +259,7 @@ document.addEventListener('click',e=>{
     save();render();
   }else if(e.target.closest('.card .t')&&!moved&&e.target.isConnected)edit(e.target.closest('.card'));
 });
-let rolling=false;
+let rolling=matchMedia('(max-width:600px)').matches; // phones open on the next 7 days
 const step=n=>{rolling=false;start=add(start,n);render()};
 $('#prev').onclick=()=>step(-7);
 $('#next').onclick=()=>step(7);
