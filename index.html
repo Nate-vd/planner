@@ -87,7 +87,9 @@ th{font-weight:400;color:var(--soft)}th.today{color:var(--red)}
 td:first-child,th:first-child{text-align:left;width:30%;white-space:nowrap}
 td:last-child{color:var(--soft);white-space:nowrap}
 .habits .ck{width:34px;height:34px;margin:auto;display:block}
-.hg{border:2px solid var(--c)}.hgt td{padding:0;border:0;text-align:left}.hgt .tag{margin:0}
+/* Tagged habits: a heading with the tag and a coloured bar down the left */
+.habits tbody td:first-child{border-left:4px solid transparent;padding-left:10px}.habits .hg td:first-child{border-left-color:var(--c)}
+.hgt td{padding:14px 0 4px 10px;border-bottom:0;text-align:left}.hgt .tag{margin:0}
 .habits .x{position:static;display:inline;vertical-align:middle}
 .habits form{padding:8px 0 0;max-width:340px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -121,7 +123,7 @@ dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
   .tabs .on{color:var(--red)}
   body{padding-bottom:90px}
   [data-tab=week] .want,[data-tab=week] .habits,[data-tab=want] .week,[data-tab=want] .habits,[data-tab=habits] main,[data-tab=habits] .dots{display:none}
-  .list{min-height:0}.list:empty{display:none}.week form{padding-top:6px}td:first-child,th:first-child{width:auto}.habits .ck{width:30px;height:30px}th,td{padding:4px 2px}}
+  .list{min-height:0}.list:empty{display:none}.week form{padding-top:6px}td:first-child,th:first-child{width:auto}.habits .ck{width:30px;height:30px}.habits tr>:last-child:not([colspan]){display:none}.habits td:first-child{white-space:normal}.habits{padding-inline:8px}th,td{padding:4px 2px}}
 </style>
 </head>
 <body>
@@ -221,11 +223,11 @@ function render(){
   const row=(h,g)=>`<tr data-h="${h.id}"><td>${esc(h.name)}${g?'':tag(h.tag)} <button class="x" aria-label="Delete habit">×</button></td>${days.map(({key})=>
       `<td><input type="checkbox" class="ck" data-d="${key}" aria-label="${esc(h.name)} ${key}"${S.checks[h.id+'|'+key]>0?' checked':''}></td>`).join('')}
       <td>${days.filter(({key})=>S.checks[h.id+'|'+key]>0).length}/7</td></tr>`;
-  // Habits sharing a tag sit together in a box of the tag's colour, like tasks.
+  // Tagged habits are grouped under their tag.
   const by={},seen=new Set();S.habits.forEach(h=>(by[h.tag]??=[]).push(h));
   $('#habits').innerHTML=`<thead><tr><th></th>${days.map(({n,key})=>`<th class="${key===today?'today':''}">${n[0]}</th>`).join('')}<th></th></tr></thead>`+
     S.habits.map(h=>{
-      if(!h.tag||by[h.tag].length<2)return `<tbody>${row(h)}</tbody>`;
+      if(!h.tag)return `<tbody>${row(h)}</tbody>`;
       if(seen.has(h.tag))return '';seen.add(h.tag);
       return `<tbody class="hg" style="${tint(h.tag)}"><tr class="hgt"><td colspan="9"><span class="tag">${esc(h.tag)}</span></td></tr>${by[h.tag].map(x=>row(x,1)).join('')}</tbody>`;
     }).join('');
