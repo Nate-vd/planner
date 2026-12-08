@@ -33,7 +33,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 h1{margin:0;font:400 clamp(30px,5vw,44px)/1.05 Bungee,VT323,monospace;letter-spacing:.04em}
 h1 small{display:block;font:calc(20px*var(--s)) VT323,monospace;color:var(--red);margin-top:4px}
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.nav b{font-weight:400;font-size:calc(22px*var(--s));min-width:10ch;text-align:center}
+/* Fixed widths so the arrows never move while you click through days */
+.nav b{font-weight:400;font-size:calc(22px*var(--s));width:15ch;text-align:center;white-space:nowrap}
 .btn{height:40px;min-width:40px;padding:0 10px;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:calc(22px*var(--s))}
 .btn:active{transform:translate(2px,2px);box-shadow:none}
 .stats{color:var(--soft);width:100%}
@@ -212,7 +213,7 @@ function render(){
   const days=[0,1,2,3,4,5,6].map(i=>{const d=add(start,i);return{n:NAMES[d.getDay()],d,key:ymd(d)}});
   const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('#range').textContent=`${f(days[0].d)} – ${f(days[6].d)}`;
-  $('#mode').innerHTML=days[0].key!==today?'<button class="btn" data-m="today">Today</button>':'';
+  $('#mode').innerHTML=`<button class="btn" data-m="today"${days[0].key===today?' style="visibility:hidden"':''}>Today</button>`;
   $('#dots').innerHTML=days.map(({n,d,key},i)=>`<button data-i="${i}" data-drop="${key}" class="${key===today?'today':''}">${n.slice(0,2)}<small>${d.getDate()}</small></button>`).join('');
   $('#week').innerHTML=days.map(({n,d,key})=>`<section class="col box${key===today?' today':''}"><h2>${n}<span>${key===today?'Today · ':''}${d.getDate()}</span></h2>
     <div class="list" data-d="${key}">${cards(listOf(key))}</div>
