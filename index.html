@@ -366,6 +366,10 @@ function end(){
   if(d.on||redraw){redraw=false;render()}setTimeout(()=>moved=false,50);
 }
 document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
+// A new day started while the planner was open: reload so 'today', the view and rollover all move on.
+// Waits if you're in the middle of dragging or typing.
+const newDay=()=>{if(ymd(new Date())!==today&&!drag&&!document.activeElement?.matches('input'))location.reload()};
+setInterval(newDay,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});addEventListener('focus',newDay);
 // If the app is left mid-drag, drop nothing and tidy up.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)end()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
