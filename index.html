@@ -6,147 +6,148 @@
 <title>Planner</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#f4e9cd">
+<meta name="theme-color" content="#1c1917">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Planner">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful, retro, a field log
-   IDEA: an expedition logbook for the week, pinned to a parchment chart table
-   PICTURE: the week itself, seven ruled day panels of index cards
-   COLOUR and TYPE: parchment, dark ink, rust stamp, green for done; Bungee + VT323
-   LAYOUT: title strip, want-to-do list beside the week, habits below; stacks on phone */
-:root{--s:1;color-scheme:light dark;
-  --bg:light-dark(#f4e9cd,#1d1712);--paper:light-dark(#f8f0dc,#2b2118);
-  --ink:light-dark(#2b2118,#f4e9cd);--soft:light-dark(#6a583f,#b9a582);
-  --rule:light-dark(#573923,#a9876a);--red:light-dark(#b8322b,#e0574d);
-  --green:light-dark(#20684b,#5fb38c);--sea:light-dark(#a9c3c9,#36494d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Calm and warm: one typeface, quiet day columns, rust only for today and the selected tab.
+   Dark by default; sizes are in rem so the text size setting scales everything. */
+:root{--s:1;color-scheme:dark;font-size:calc(16px*var(--s));
+  --bg:light-dark(#faf7f1,#1c1917);--card:light-dark(#fffefb,#282420);
+  --ink:light-dark(#2a241e,#ede6dc);--soft:light-dark(#6c6255,#aba093);
+  --line:light-dark(#e5ddd0,#38332d);--edge:light-dark(#a2968a,#7d7368);
+  --rust:light-dark(#a8452c,#e98a6b);--tint:light-dark(#f6ece3,#282019);
+  --ok:light-dark(#4c7259,#8bb397);--tick:light-dark(#fff,#1c1917)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=auto]{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:calc(20px*var(--s))/1.15 VT323,ui-monospace,Menlo,monospace;overflow-x:clip;
-  background-image:repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--rule) 10%,transparent) 31px 32px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:.9rem/1.35 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.box{background:var(--paper);border:3px double var(--rule);box-shadow:5px 5px 0 var(--rule)}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:18px max(2vw,10px) 0;padding:12px 18px}
-h1{margin:0;font:400 clamp(30px,5vw,44px)/1.05 Bungee,VT323,monospace;letter-spacing:.04em}
-h1 small{display:block;font:calc(20px*var(--s)) VT323,monospace;color:var(--red);margin-top:4px}
-.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-/* Fixed widths so the arrows never move while you click through days */
-.nav b{font-weight:400;font-size:calc(22px*var(--s));width:15ch;text-align:center;white-space:nowrap}
-.btn{height:40px;min-width:40px;padding:0 10px;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-size:calc(22px*var(--s))}
-.btn:active{transform:translate(2px,2px);box-shadow:none}
-.stats{color:var(--soft);width:100%}
-main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;padding:22px max(2vw,10px)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.col{display:flex;flex-direction:column}
-.col h2{margin:0;padding:8px 10px;flex-wrap:wrap;gap:0 6px;font:400 calc(16px*var(--s)) Bungee,monospace;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--rule)}
-.col h2 span{font:calc(20px*var(--s)) VT323,monospace;color:var(--soft)}
-.col.today{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
-.col.today h2,.col.today h2 span{color:var(--red)}
-.col.want h2{color:var(--green)}
-.list{flex:1;padding:6px;display:flex;flex-direction:column;gap:8px;min-height:90px}
-.over{background:color-mix(in srgb,var(--sea) 40%,transparent);outline:2px dashed var(--rule);outline-offset:-7px}
-.card{position:relative;display:flex;gap:6px;align-items:flex-start;background:var(--bg);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
-  padding:5px 26px 5px 6px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;gap:0 12px;min-height:64px;padding:8px 24px;border-bottom:1px solid var(--line)}
+h1{margin:0 8px 0 0;font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.stats,#sync{color:var(--soft)}
+.nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+/* Fixed width so the arrows never move while you click through days */
+.nav b{font-weight:600;font-size:.95rem;width:8.5rem;text-align:center;white-space:nowrap}
+.btn{display:grid;place-items:center;height:36px;min-width:36px;padding:0 10px;background:none;border:0;border-radius:8px;font-weight:500;white-space:nowrap}
+.btn:has(svg){padding:0}
+dialog .btn{background:var(--bg);border:1px solid var(--line);height:40px}
+main{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100dvh - 65px);padding:0 24px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.col{display:flex;flex-direction:column;gap:8px;padding:16px 8px}
+.week .col{border-left:1px solid var(--line);border-top:2px solid transparent}
+.col h2{margin:0 0 8px;padding:0 4px;min-height:2.9rem;font-size:.82rem;font-weight:500;color:var(--soft)}
+.col h2 i{font-style:normal}
+.col h2 span{display:block;font-size:1.4rem;font-weight:600;line-height:1.2;color:var(--ink)}
+.week .today{background:var(--tint);border-top-color:var(--rust)}
+.today h2,.today h2 span{color:var(--rust)}
+.want{padding:18px 18px 16px 0}
+.want h2{display:flex;align-items:flex-end;gap:6px;padding:0;font-size:1rem;font-weight:600;color:var(--ink)}
+.want h2 span{margin-left:auto;font-size:.88rem;font-weight:500;color:var(--soft)}
+.list{display:flex;flex-direction:column;gap:8px}.list:empty{display:none}
+.col.over,.over{background:color-mix(in srgb,var(--rust) 14%,transparent);border-radius:8px}
+.card{position:relative;display:flex;gap:9px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:9px 30px 9px 9px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .card .t{flex:1;overflow-wrap:break-word;cursor:text}
-.card.done .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--soft)}
+.card.done{background:none}
+.card.done .t{text-decoration:line-through;color:var(--soft)}
 .card.lift{opacity:.35}
-.grp{position:relative;display:flex;flex-direction:column;gap:8px;border:2px solid var(--c);padding:calc(22px*var(--s)) 6px 6px}
-.gtag{position:absolute;top:0;left:0;padding:0 6px;font-size:calc(16px*var(--s));color:var(--f);background:var(--c)}
-.ghost{position:fixed;pointer-events:none;z-index:9;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink);margin:0}
-.ck{appearance:none;position:relative;flex:none;width:22px;height:22px;margin:1px 0 0;border:2px solid var(--ink);background:var(--paper);cursor:pointer}
-.ck:checked{border-color:var(--red)}
-/* A chunky stamped X that fills the box */
-.ck:checked::after{content:"";position:absolute;inset:1px;
-  background:linear-gradient(45deg,transparent 39%,var(--red) 39% 61%,transparent 61%),linear-gradient(-45deg,transparent 39%,var(--red) 39% 61%,transparent 61%)}
-.ck.pop::after{animation:stamp .22s cubic-bezier(.3,1.6,.5,1)}
-@keyframes stamp{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.ck.pop::after{animation:none}}
-.tag{display:inline-block;margin-left:4px;padding:0 4px;font-size:calc(16px*var(--s));color:var(--f);background:var(--c)}
-.x{position:absolute;top:1px;right:1px;width:26px;height:26px;border:0;background:none;color:var(--soft);font-size:calc(22px*var(--s));line-height:1;padding:0}
-.x:hover,.x:focus-visible{color:var(--red)}
+.grp{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--c);padding-left:7px}
+.gtag{font-size:.75rem;font-weight:600;color:var(--soft)}
+.card.ghost{position:fixed;pointer-events:none;z-index:9;background:var(--card);box-shadow:0 8px 24px #0005;margin:0}
+.ck{appearance:none;position:relative;flex:none;width:18px;height:18px;margin:0;border:1.5px solid var(--edge);border-radius:5px;background:var(--card);cursor:pointer}
+.ck:checked{background:var(--ok);border-color:var(--ok)}
+.ck:checked::after{content:"";position:absolute;left:34%;top:12%;width:26%;height:52%;border:solid var(--tick);border-width:0 2px 2px 0;transform:rotate(43deg)}
+.ck.pop{animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.8)}60%{transform:scale(1.1)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.ck.pop{animation:none}}
+.tag{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:.75rem;font-weight:500;color:var(--soft)}
+.tag::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.x{position:absolute;top:4px;right:3px;width:28px;height:28px;border:0;border-radius:6px;background:none;color:var(--soft);font-size:1.15rem;line-height:1;padding:0}
+.x:hover,.x:focus-visible{color:var(--rust)}
 /* With a mouse the delete button only shows on hover, so titles get the full width. */
-@media(hover:hover){.card{padding-right:6px}.card .x{opacity:0;background:var(--bg)}.card:hover .x,.card .x:focus-visible{opacity:1}}
-.fold{float:none;width:30px;height:30px;margin:-4px 0 -4px -4px;border:0;background:none;color:inherit;font-size:calc(22px*var(--s));padding:0}
+@media(hover:hover){.card{padding-right:9px}.card .x{opacity:0;background:var(--card)}.card:hover .x,.card .x:focus-visible{opacity:1}}
+.fold{width:28px;height:28px;margin:0 0 -4px -8px;border:0;background:none;color:var(--soft);font-size:1.1rem;padding:0}
 .folded main{grid-template-columns:44px minmax(0,1fr)}
+.folded .want{padding-right:0}
 .folded .want>:not(h2){display:none}
-.folded .want h2{writing-mode:vertical-rl;justify-content:flex-start;gap:8px;border:0;padding:8px 4px;align-items:center}
+.folded .want h2{writing-mode:vertical-rl;align-items:center}
+.folded .want h2 span{margin:0}
 .folded .fold{margin:0;transform:rotate(180deg)}
 .dots,.tabs{display:none}
-.edit{width:100%;border:0;outline:0;background:none;padding:0;font-size:calc(20px*var(--s))}
-form{display:flex;padding:0 8px 8px}
-form input{flex:1;height:38px;padding:0 8px;background:transparent;border:2px dashed color-mix(in srgb,var(--rule) 55%,transparent);font-size:calc(18px*var(--s))}
-form input:focus{border-style:solid;background:var(--bg)}
-.hint{color:var(--soft);font-size:calc(17px*var(--s));padding:0 10px 10px;margin:0}
-.habits{margin:0 max(2vw,10px) 30px;padding:10px 14px 14px;overflow-x:auto}
-.habits h2{margin:0 0 6px;font:400 calc(18px*var(--s)) Bungee,monospace;color:var(--rule)}
-table{border-collapse:collapse;width:100%}
-th,td{padding:4px;text-align:center;border-bottom:1px dashed color-mix(in srgb,var(--rule) 40%,transparent)}
-th{font-weight:400;color:var(--soft)}th.today{color:var(--red)}
-td:first-child,th:first-child{text-align:left;width:30%;white-space:nowrap}
-td:last-child{color:var(--soft);white-space:nowrap}
-.habits .ck{width:34px;height:34px;margin:auto;display:block}
-/* Tagged habits: a heading with the tag and a coloured bar down the left */
-.habits tbody td:first-child{border-left:4px solid transparent;padding-left:10px}.habits .hg td:first-child{border-left-color:var(--c)}
-.hgt td{padding:14px 0 4px 10px;border-bottom:0;text-align:left}.hgt .tag{margin:0}
-.habits .x{position:static;display:inline;vertical-align:middle}
-.habits form{padding:8px 0 0;max-width:340px}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-dialog{width:min(360px,calc(100% - 32px));padding:16px;color:var(--ink)}
-dialog::backdrop{background:#2b211899}
-dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
-#auth{display:grid;gap:10px;padding:0}
-#auth input{height:44px;border-style:solid}
+.edit{width:100%;border:0;outline:0;background:none;padding:0}
+form input{width:100%;height:36px;padding:0 8px;background:none;border:0;border-radius:8px}
+form input::placeholder{color:var(--soft);opacity:1}
+form input:focus{background:var(--card)}
+.hint{color:var(--soft);font-size:.8rem;margin:0;padding:0 8px}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+dialog{width:min(360px,calc(100% - 32px));padding:20px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
+#auth{display:grid;gap:10px}
+#auth input{height:44px;background:var(--bg);border:1px solid var(--line)}
 #auth .row{display:flex;gap:8px;flex-wrap:wrap}
 #msg{color:var(--soft);margin:0}
-#setf{display:grid;gap:12px;padding:0}
+#setf{display:grid;gap:14px}
 #setf label{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#setf select{height:40px;padding:0 6px;background:var(--bg);border:2px solid var(--ink);color:var(--ink)}
-#setf input[type=color]{flex:none;width:44px;height:32px;padding:0;border:2px solid var(--ink);background:none}
+#setf .tag{margin:0;font-size:.9rem}
+#setf select{height:40px;padding:0 8px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+#setf input[type=color]{flex:none;width:44px;height:32px;padding:2px;border:1px solid var(--line)}
+#setf input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ok)}
 #tagc{display:grid;gap:8px}#tagc:empty{display:none}
-#setf input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
-@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.want{padding-right:0}.week{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 @media(max-width:600px){
-  .fold{display:none}.folded main{grid-template-columns:minmax(0,1fr)}.folded .want>:not(h2){display:revert}.folded .want h2{writing-mode:revert;border-bottom:2px solid var(--rule);padding:8px 10px}
-  main{padding-bottom:20px}
-  .week{grid-template-columns:minmax(0,1fr);gap:12px}
-  .week>.col{scroll-margin-top:72px}
-  .week form input{height:34px}
-  .dots{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px max(2vw,10px) 0}
-  .dots button{flex:1;min-width:0;height:48px;display:grid;place-content:center;line-height:1;background:var(--paper);border:2px solid var(--rule);font-size:calc(18px*var(--s))}
-  .dots button small{font-size:calc(14px*var(--s));color:var(--soft)}
-  .dots .today{border-color:var(--red);color:var(--red)}
-  .dots .on{background:var(--ink);color:var(--bg)}.dots .on small{color:var(--bg)}
-  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:3px double var(--rule);padding-bottom:env(safe-area-inset-bottom)}
-  .tabs button{flex:1;height:58px;border:0;background:none;font-size:calc(20px*var(--s))}
-  .tabs .on{color:var(--red)}
-  body{padding-bottom:90px}
-  [data-tab=week] .want,[data-tab=week] .habits,[data-tab=want] .week,[data-tab=want] .habits,[data-tab=habits] main,[data-tab=habits] .dots{display:none}
-  .list{min-height:0}.list:empty{display:none}.week form{padding-top:6px}td:first-child,th:first-child{width:auto}.habits .ck{width:30px;height:30px}.habits tr>:last-child:not([colspan]){display:none}.habits td:first-child{white-space:normal}.habits{padding-inline:8px}th,td{padding:4px 2px}}
+  body{font-size:1rem;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  input,select{font-size:max(16px,1rem)}
+  header{flex-wrap:wrap;gap:0;padding:10px 8px 0 16px;border:0}
+  h1{margin-right:auto}
+  .btn{height:44px;min-width:44px}
+  .nav{order:1;margin-left:-12px;gap:0}.nav b{width:7.5rem}#mode{order:1}
+  .stats{order:2;margin-left:auto;padding-right:8px;font-size:.88rem}.stats span{display:none}
+  .fold{display:none}
+  main{display:block;min-height:0;padding:0}
+  .folded .want{padding:16px}.folded .want>:not(h2){display:revert}.folded .want .list:not(:empty){display:flex}.folded .want h2{writing-mode:revert}.folded .want h2 span{margin-left:auto}
+  .col,.want{padding:16px}
+  .col h2,.want h2{min-height:0;margin:0 0 2px;padding:0;font-size:1.06rem;font-weight:600;color:var(--ink)}
+  .week .today h2{color:var(--rust)}
+  .week h2{display:flex;gap:.3em}.week h2 span{font-size:inherit;line-height:inherit}.week h2 i{order:1}
+  .week{grid-template-columns:minmax(0,1fr)}
+  .week .col{scroll-margin-top:60px;border:0;border-bottom:1px solid var(--line)}
+  .card{padding:11px 36px 11px 12px}.card .x{top:6px}.ck{width:22px;height:22px}
+  form input{height:44px}
+  .dots{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 10px 0;border-bottom:1px solid var(--line)}
+  .dots button{flex:1;height:54px;padding:0;background:none;border:0;border-bottom:2px solid transparent;font-size:.82rem;font-weight:500;color:var(--soft)}
+  .dots small{display:block;font-size:1.06rem;font-weight:600;color:var(--ink)}
+  .dots .today,.dots .today small{color:var(--rust)}
+  .dots .on{border-bottom-color:var(--rust)}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{flex:1;height:64px;border:0;background:none;font-size:.95rem;font-weight:500;color:var(--soft)}
+  .tabs .on{color:var(--rust);font-weight:600}
+  [data-tab=week] .want,[data-tab=want] .week{display:none}
+}
 </style>
 </head>
 <body>
-<header class="box">
-  <h1>Planner<small>Weekly field log</small></h1>
-  <div class="nav"><button class="btn" id="prev" aria-label="Previous day">‹</button><b id="range"></b><button class="btn" id="next" aria-label="Next day">›</button><span id="mode"></span><button class="btn" id="sync">Sync</button><button class="btn" id="setb" aria-label="Settings">⚙&#xFE0E;</button></div>
-  <div class="stats" id="stats"></div>
+<header>
+  <h1>Planner</h1><div class="stats" id="stats"></div>
+  <div class="nav"><span id="mode"></span><button class="btn" id="prev" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="range"></b><button class="btn" id="next" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="btn" id="sync">Sync</button><button class="btn" id="setb" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
 </header>
 <nav class="dots" id="dots"></nav>
 <main>
-  <section class="col want box"><h2><button class="fold" id="fold" aria-label="Collapse or expand">«</button>Want to do<span id="wantN"></span></h2><div class="list" data-d=""></div>
-    <form data-d=""><input placeholder="+ add (use #course)" aria-label="Add to want to do"></form>
+  <section class="col want"><h2><button class="fold" id="fold" aria-label="Collapse or expand">«</button>Want to do<span id="wantN"></span></h2><div class="list" data-d=""></div>
+    <form data-d=""><input placeholder="+ Add (use #course)" aria-label="Add to want to do"></form>
     <p class="hint">Drag onto a day to plan it. On phone, hold a moment, then drag it onto a day. Tap text to edit. Unfinished tasks roll over to today.</p></section>
   <div class="week" id="week"></div>
 </main>
-<section class="habits box"><h2>Daily habits</h2><table id="habits"></table>
-  <form id="addHabit"><input placeholder="+ add habit (use #type)" aria-label="Add habit"></form></section>
-<nav class="tabs" id="tabs"><button data-tab="week">Week</button><button data-tab="want" data-drop="">Want to do</button><button data-tab="habits">Habits</button></nav>
-<dialog id="dlg" class="box"><h2>Sync</h2><form id="auth"></form></dialog>
-<dialog id="setd" class="box"><h2>Settings</h2><form id="setf">
+<nav class="tabs" id="tabs"><button data-tab="week">Week</button><button data-tab="want" data-drop="">Want to do</button></nav>
+<dialog id="dlg"><h2>Sync</h2><form id="auth"></form></dialog>
+<dialog id="setd"><h2>Settings</h2><form id="setf">
   <label>Text size<select name="s"><option value="0.85">Small</option><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></label>
-  <label>Theme<select name="theme"><option value="">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Theme<select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match device</option></select></label>
   <label>Hide finished tasks<input type="checkbox" name="hide"></label>
   <label>Move unfinished tasks to today<input type="checkbox" name="roll"></label>
   <div id="tagc"></div>
@@ -160,11 +161,12 @@ dialog h2{margin:0 0 10px;font:400 calc(18px*var(--s)) Bungee,monospace}
 const SUPABASE_URL='https://ptpzjoulcossnpnnhwha.supabase.co',SUPABASE_KEY='sb_publishable_JhMCoEme8yGbCdLpbi2gjg_ttlTIE9L';
 const KEY='planner',NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 // Settings are per device (text size on the phone can differ from the Mac).
-let O={s:'1',theme:'',hide:false,roll:true};
+let O={s:'1',theme:'dark',hide:false,roll:true};
 try{Object.assign(O,JSON.parse(localStorage.getItem('planner-settings')))}catch(e){}
-const applySettings=()=>{const r=document.documentElement;r.style.setProperty('--s',O.s);
-  if(O.theme)r.dataset.theme=O.theme;else delete r.dataset.theme};
-const COLORS=['#b8322b','#20684b','#573923','#3b6f7d','#5d43b5','#7f5a00'];
+O.theme||='dark'; // older versions saved '' for match device
+const applySettings=()=>{const r=document.documentElement;r.style.setProperty('--s',O.s);r.dataset.theme=O.theme;
+  $('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor};
+const COLORS=['#3f9a9c','#8b7bd0','#c2912f','#5a8fc4','#6a9c74','#c0709a'];
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
@@ -174,13 +176,14 @@ let start=midnight(); // first of the 7 days shown; the arrows move it one day
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+// Daily habits were removed from the app; habits and checks stay in the data so nothing saved is lost.
 const blank=()=>({tasks:[],habits:[],checks:{},del:{},seed:true});
 if(!S||!Array.isArray(S.tasks)){S={seed:true,del:{},tasks:[
   {id:1,t:'Read chapter 4',tag:'BIO',date:today,done:false},
   {id:2,t:'Problem set 3',tag:'MATH',date:ymd(add(new Date(),1)),done:false},
   {id:3,t:'Start essay outline',tag:'HIST',date:null,done:false},
   {id:4,t:'Clean desk',tag:'',date:null,done:false}],
-  habits:[{id:5,name:'Anki'}],checks:{}}}
+  habits:[],checks:{}}}
 const roll=()=>O.roll&&S.tasks.forEach(k=>{if(k.date&&!k.done&&k.date<today)k.date=today});
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const now=()=>Date.now();
@@ -191,11 +194,10 @@ roll();store();
 
 const parse=s=>{const m=s.match(/#(\S+)/);return{t:s.replace(/\s*#\S+/g,'').trim()||s.trim(),tag:m?m[1].toUpperCase():''}};
 const color=tag=>S.colors?.[tag]||COLORS[[...tag].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-// Dark text on light tag colours, light text on dark ones.
-const tint=t=>{const c=color(t),n=parseInt(c.slice(1),16);return `--c:${c};--f:${((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150?'#2b2118':'#f8f0dc'}`};
+const tint=t=>`--c:${color(t)}`;
 const tag=t=>t?`<span class="tag" style="${tint(t)}">${esc(t)}</span>`:'';
 const card=(k,g)=>`<div class="card${k.done?' done':''}" data-id="${k.id}"><input type="checkbox" class="ck" aria-label="Done"${k.done?' checked':''}><span class="t">${esc(k.t)}${g?'':tag(k.tag)}</span><button class="x" aria-label="Delete">×</button></div>`;
-// Tasks sharing a tag are drawn together in a box of the tag's colour.
+// Tasks sharing a tag are drawn together beside a bar of the tag's colour.
 const cards=list=>{
   const by={},seen=new Set();list.forEach(k=>(by[k.tag]??=[]).push(k));
   return list.map(k=>{
@@ -215,52 +217,35 @@ function render(){
   $('#range').textContent=`${f(days[0].d)} – ${f(days[6].d)}`;
   $('#mode').innerHTML=`<button class="btn" data-m="today"${days[0].key===today?' style="visibility:hidden"':''}>Today</button>`;
   $('#dots').innerHTML=days.map(({n,d,key},i)=>`<button data-i="${i}" data-drop="${key}" class="${key===today?'today':''}">${n.slice(0,2)}<small>${d.getDate()}</small></button>`).join('');
-  $('#week').innerHTML=days.map(({n,d,key})=>`<section class="col box${key===today?' today':''}"><h2>${n}<span>${key===today?'Today · ':''}${d.getDate()}</span></h2>
+  $('#week').innerHTML=days.map(({n,d,key})=>`<section class="col${key===today?' today':''}"><h2>${n}${key===today?'<i> · Today</i>':''}<span>${d.getDate()}</span></h2>
     <div class="list" data-d="${key}">${cards(listOf(key))}</div>
-    <form data-d="${key}"><input placeholder="+ add" aria-label="Add to ${n}"></form></section>`).join('');
+    <form data-d="${key}"><input placeholder="+ Add" aria-label="Add to ${n}"></form></section>`).join('');
   const want=listOf(null);
   $('.want .list').innerHTML=cards(want);
   $('#wantN').textContent=want.length;
   const wk=S.tasks.filter(k=>k.date&&k.date>=days[0].key&&k.date<=days[6].key);
-  $('#stats').textContent=`${wk.filter(k=>k.done).length} of ${wk.length} done in these 7 days · ${want.length} waiting`;
-  const row=(h,g)=>`<tr data-h="${h.id}"><td>${esc(h.name)}${g?'':tag(h.tag)} <button class="x" aria-label="Delete habit">×</button></td>${days.map(({key})=>
-      `<td><input type="checkbox" class="ck" data-d="${key}" aria-label="${esc(h.name)} ${key}"${S.checks[h.id+'|'+key]>0?' checked':''}></td>`).join('')}
-      <td>${days.filter(({key})=>S.checks[h.id+'|'+key]>0).length}/7</td></tr>`;
-  // Tagged habits are grouped under their tag.
-  const by={},seen=new Set();S.habits.forEach(h=>(by[h.tag]??=[]).push(h));
-  $('#habits').innerHTML=`<thead><tr><th></th>${days.map(({n,key})=>`<th class="${key===today?'today':''}">${n[0]}</th>`).join('')}<th></th></tr></thead>`+
-    S.habits.map(h=>{
-      if(!h.tag)return `<tbody>${row(h)}</tbody>`;
-      if(seen.has(h.tag))return '';seen.add(h.tag);
-      return `<tbody class="hg" style="${tint(h.tag)}"><tr class="hgt"><td colspan="9"><span class="tag">${esc(h.tag)}</span></td></tr>${by[h.tag].map(x=>row(x,1)).join('')}</tbody>`;
-    }).join('');
+  $('#stats').innerHTML=`${wk.filter(k=>k.done).length} of ${wk.length} done<span> · ${want.length} waiting</span>`;
 }
 
 document.addEventListener('submit',e=>{
   e.preventDefault();if(e.target.id==='auth')return;
   const inp=e.target.querySelector('input'),v=inp.value.trim();inp.value='';if(!v)return;
-  if(e.target.id==='addHabit'){const h=parse(v);S.habits.push({id:now(),u:now(),name:h.t,tag:h.tag})}
-  else S.tasks.push({id:now(),u:now(),...parse(v),date:e.target.dataset.d||null,done:false});
-  const sel=e.target.id?'#addHabit':`form[data-d="${e.target.dataset.d}"]`;
-  save();render();document.querySelector(sel+' input').focus();
+  S.tasks.push({id:now(),u:now(),...parse(v),date:e.target.dataset.d||null,done:false});
+  save();render();$(`form[data-d="${e.target.dataset.d}"] input`).focus();
 });
 
 document.addEventListener('change',e=>{
   if(!e.target.matches('.ck'))return;
-  const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
-  if(c)Object.assign(S.tasks.find(k=>k.id==c.dataset.id),{done:e.target.checked,u:now()});
-  else if(h){const key=h.dataset.h+'|'+e.target.dataset.d;S.checks[key]=e.target.checked?now():-now()}
-  const sel=c?`.card[data-id="${c.dataset.id}"] .ck`:`[data-h="${h.dataset.h}"] .ck[data-d="${e.target.dataset.d}"]`,on=e.target.checked;
+  const id=e.target.closest('.card').dataset.id,on=e.target.checked;
+  Object.assign(S.tasks.find(k=>k.id==id),{done:on,u:now()});
   save();render();
-  if(on)document.querySelector(sel)?.classList.add('pop');
+  if(on)$(`.card[data-id="${id}"] .ck`)?.classList.add('pop');
 });
 
 document.addEventListener('click',e=>{
   if(e.target.matches('.x')){
-    const c=e.target.closest('.card'),h=e.target.closest('[data-h]');
-    (S.del??={});
-    if(c){S.tasks=S.tasks.filter(k=>k.id!=c.dataset.id);S.del['t'+c.dataset.id]=now()}
-    else if(h){S.habits=S.habits.filter(x=>x.id!=h.dataset.h);S.del['h'+h.dataset.h]=now()}
+    const id=e.target.closest('.card').dataset.id;
+    S.tasks=S.tasks.filter(k=>k.id!=id);(S.del??={})['t'+id]=now();
     save();render();
   }else if(e.target.closest('.card .t')&&!moved&&e.target.isConnected)edit(e.target.closest('.card'));
 });
@@ -407,8 +392,8 @@ function authUI(){
 }
 const sf=$('#setf');
 $('#setb').onclick=()=>{
-  const tags=[...new Set([...S.tasks,...S.habits].map(k=>k.tag).filter(Boolean))].sort();
-  $('#tagc').innerHTML=tags.length?'<b style="font-weight:400;color:var(--soft)">Tag colours</b>'+tags.map(t=>`<label>${tag(t)}<input type="color" data-tag="${esc(t)}" value="${color(t)}"></label>`).join(''):'';
+  const tags=[...new Set(S.tasks.map(k=>k.tag).filter(Boolean))].sort();
+  $('#tagc').innerHTML=tags.length?'<b style="font-weight:500;color:var(--soft)">Tag colours</b>'+tags.map(t=>`<label>${tag(t)}<input type="color" data-tag="${esc(t)}" value="${color(t)}"></label>`).join(''):'';
   for(const k in O)if(sf[k])sf[k].type==='checkbox'?sf[k].checked=O[k]:sf[k].value=O[k];$('#setd').showModal()};
 $('#setx').onclick=()=>$('#setd').close();
 sf.addEventListener('input',e=>{const t=e.target.dataset.tag;if(!t)return;(S.colors??={})[t]=e.target.value;e.target.previousElementSibling.style.cssText=tint(t);save();render()});
