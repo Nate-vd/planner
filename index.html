@@ -35,7 +35,7 @@ h1{margin:0 8px 0 0;font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
 .btn{display:grid;place-items:center;height:36px;min-width:36px;padding:0 10px;background:none;border:0;border-radius:8px;font-weight:500;white-space:nowrap}
 .btn:has(svg){padding:0}
 dialog .btn{background:var(--bg);border:1px solid var(--line);height:40px}
-main{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100dvh - 65px);padding:0 24px}
+main{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:52dvh;padding:0 24px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .col{display:flex;flex-direction:column;gap:8px;padding:16px 8px}
 .week .col{border-left:1px solid var(--line);border-top:2px solid transparent}
@@ -98,6 +98,42 @@ dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
 #setf input[type=color]{flex:none;width:44px;height:32px;padding:2px;border:1px solid var(--line)}
 #setf input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ok)}
 #tagc{display:grid;gap:8px}#tagc:empty{display:none}
+/* Timer: a panel under the week on Mac, its own tab on phone */
+.timer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.3fr);padding:0 24px;border-top:1px solid var(--line)}
+.timer>section{display:flex;flex-direction:column;gap:12px;padding:20px 24px 28px}
+.timer>section:first-child{padding-left:0}.timer>section:last-child{padding-right:0}
+.timer>section+section{border-left:1px solid var(--line)}
+.timer h2,.timer h3{margin:0;font-size:1rem;font-weight:600}
+.timer .btn,#sesf .btn{border:1px solid var(--line);background:var(--card)}
+.timer .btn.pri,#sesf .btn.pri{background:var(--rust);border-color:var(--rust);color:var(--tick);font-weight:600}
+.timer .btn.quiet{background:none;border-color:transparent;color:var(--soft)}
+.timer input,#sesf input{height:40px;background:var(--bg);border:1px solid var(--line)}.timer input{background:var(--card)}
+.timer .chip{display:flex;align-items:center;gap:7px}.timer .chip.on{border-color:var(--rust);background:var(--tint)}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.r .end{margin-left:auto}
+.soft{color:var(--soft)}.timer p{margin:0}
+#idle,#live,#sesl{display:grid;gap:12px}#idle[hidden],#live[hidden]{display:none}
+#clock{font-size:3.8rem;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.paused #clock{color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#read{min-height:3.2rem}#read b{display:block;font-size:1.25rem;font-weight:600}
+.plot{position:relative;height:180px;margin-left:36px}
+.plot i{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-style:normal}
+.plot i span{position:absolute;left:-36px;top:-.6rem;font-size:.8rem;color:var(--soft)}
+.bars{position:absolute;inset:0;display:flex}
+.bars button{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0 0 24px;border:0;border-radius:6px;background:none}
+.bars button:hover,.bars button:focus-visible{background:var(--tint)}
+.bars u{width:22px;background:var(--c)}.bars u:first-child{border-radius:4px 4px 0 0}
+.bars small{position:absolute;bottom:0;font-size:.8rem;white-space:nowrap;color:var(--soft)}.bars .now small{color:var(--rust)}
+.tot{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.tot svg{width:14px;height:14px;color:var(--soft)}.tot[aria-expanded=true] svg{transform:rotate(90deg)}
+.split{padding:2px 28px 12px 23px;font-size:.88rem;color:var(--soft)}
+.split div{display:flex;justify-content:space-between;margin-top:6px}.split u{display:block;height:6px;margin-top:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.dayh{display:flex;justify-content:space-between;font-size:.88rem;font-weight:500;color:var(--soft)}.dayh.now{color:var(--rust)}
+.ses{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-align:left}
+.ses>span:nth-child(2){flex:1;overflow-wrap:anywhere}.ses .len{min-width:3.6rem;text-align:right}
+#sesf{display:grid;gap:12px}#sesf label{display:grid;gap:5px;color:var(--soft)}#sesf input{color:var(--ink)}#sesf p{margin:0;color:var(--soft)}
+@media(max-width:1100px){.timer{grid-template-columns:minmax(0,1fr)}.timer>section{padding:20px 0}.timer>section+section{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.want{padding-right:0}.week{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 @media(max-width:600px){
   body{font-size:1rem;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -126,7 +162,8 @@ dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
   .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   .tabs button{flex:1;height:64px;border:0;background:none;font-size:.95rem;font-weight:500;color:var(--soft)}
   .tabs .on{color:var(--rust);font-weight:600}
-  [data-tab=week] .want,[data-tab=want] .week{display:none}
+  .timer{padding:0 16px;border:0}.timer input,#sesf input,.tot,.ses{min-height:44px}
+  [data-tab=week] .want,[data-tab=want] .week,[data-tab=timer] main,[data-tab=timer] .dots,[data-tab=timer] .nav,[data-tab=timer] .stats,body:not([data-tab=timer]) .timer{display:none}
 }
 </style>
 </head>
@@ -143,8 +180,23 @@ dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
     <p class="hint">Drag onto a day to plan it. On phone, hold a moment, then drag it onto a day. Tap text to edit. Unfinished tasks roll over to today.</p></section>
   <div class="week" id="week"></div>
 </main>
-<nav class="tabs" id="tabs"><button data-tab="week">Week</button><button data-tab="want" data-drop="">Want to do</button></nav>
+<div class="timer">
+  <section aria-label="Timer">
+    <div id="live" hidden><div class="r"><span class="dot"></span><span id="what"></span><span class="soft end" id="state"></span></div>
+      <div id="clock"></div><div class="two"><button class="btn" id="pause"></button><button class="btn pri" id="stop">Stop and save</button></div></div>
+    <form id="idle"><h2>What are you working on?</h2><div class="r" id="cats"></div>
+      <input name="cat" aria-label="Category" placeholder="Category, like Italian" autocomplete="off" required>
+      <input name="type" aria-label="Type, optional" placeholder="Type, like reading (optional)" autocomplete="off">
+      <button class="btn pri">Start</button><p class="soft" id="reclab">Or start a recent one</p><div class="r" id="recent"></div></form>
+  </section>
+  <section aria-label="Time spent"><div class="r"><h2>Time spent</h2><button class="btn end" data-v="day">Days</button><button class="btn" data-v="week">Weeks</button></div>
+    <div id="read" aria-live="polite"></div><div class="plot" id="plot"></div><div id="tots"></div></section>
+  <section aria-label="Sessions"><div class="r"><h2>Sessions</h2><button class="btn end" id="addses">Add session</button></div>
+    <div id="sesl"></div><button class="btn quiet" id="older">Show earlier</button></section>
+</div>
+<nav class="tabs" id="tabs"><button data-tab="week">Week</button><button data-tab="want" data-drop="">Want to do</button><button data-tab="timer">Timer</button></nav>
 <dialog id="dlg"><h2>Sync</h2><form id="auth"></form></dialog>
+<dialog id="sesd"><form id="sesf"></form></dialog>
 <dialog id="setd"><h2>Settings</h2><form id="setf">
   <label>Text size<select name="s"><option value="0.85">Small</option><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></label>
   <label>Theme<select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match device</option></select></label>
@@ -185,7 +237,8 @@ if(!S||!Array.isArray(S.tasks)){S={seed:true,del:{},tasks:[
   {id:4,t:'Clean desk',tag:'',date:null,done:false}],
   habits:[],checks:{}}}
 const roll=()=>O.roll&&S.tasks.forEach(k=>{if(k.date&&!k.done&&k.date<today)k.date=today});
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// If this device's storage is full, drop the old backup copies rather than fail to save.
+const store=()=>{const put=()=>localStorage.setItem(KEY,JSON.stringify(S));try{put()}catch(e){try{localStorage.removeItem('planner-backups');put()}catch(e){}}};
 const now=()=>Date.now();
 const save=()=>{S.updated=now();delete S.seed;store();queuePush()};
 // Keeps the last 10 copies of this device's planner in case anything goes wrong.
@@ -225,10 +278,11 @@ function render(){
   $('#wantN').textContent=want.length;
   const wk=S.tasks.filter(k=>k.date&&k.date>=days[0].key&&k.date<=days[6].key);
   $('#stats').innerHTML=`${wk.filter(k=>k.done).length} of ${wk.length} done<span> · ${want.length} waiting</span>`;
+  renderTimer();
 }
 
 document.addEventListener('submit',e=>{
-  e.preventDefault();if(e.target.id==='auth')return;
+  e.preventDefault();if(!e.target.matches('form[data-d]'))return;
   const inp=e.target.querySelector('input'),v=inp.value.trim();inp.value='';if(!v)return;
   S.tasks.push({id:now(),u:now(),...parse(v),date:e.target.dataset.d||null,done:false});
   save();render();$(`form[data-d="${e.target.dataset.d}"] input`).focus();
@@ -264,12 +318,12 @@ function showDay(i,smooth){const c=week.children[i];if(!c||!phone())return;force
 function goToday(){const i=[...week.children].findIndex(c=>c.classList.contains('today'));if(i>0)showDay(i)}
 // Highlight the day button for the day at the top of the screen.
 addEventListener('scroll',()=>{
-  if(!phone()||forced>=0)return;
+  if(!phone()||forced>=0||document.body.dataset.tab!=='week')return;
   let on=0;[...week.children].forEach((c,i)=>{if(c.getBoundingClientRect().top<=90)on=i});
   mark(on);
 });
 function setTab(t){document.body.dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));}
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){setTab(b.dataset.tab);scrollTo(0,0)}};
 $('#dots').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTab('week');requestAnimationFrame(()=>showDay(+b.dataset.i,true))};
 // Mac layout: Want to do can fold away.
 const fold=v=>{document.body.classList.toggle('folded',v);try{localStorage.setItem('planner-fold',v?'1':'')}catch(e){}};
@@ -360,6 +414,132 @@ setInterval(newDay,60000);document.addEventListener('visibilitychange',()=>{if(!
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)end()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preventDefault()});
 
+// --- Timer ---
+// Sessions are saved inside S.habits (which the app no longer shows) with timer:1. Every version of the planner
+// already syncs that list item by item, so a device still running an old version can't drop recorded time.
+// tag = category and name = optional type, copied into each session, so changing or deleting tasks never touches them.
+// While running, run = {secs counted so far, since: when it last started, or null when paused}.
+const sessions=()=>(S.habits||[]).filter(h=>h.timer);
+const running=()=>sessions().filter(s=>s.run).sort((a,b)=>b.id-a.id)[0];
+const saved=()=>sessions().filter(s=>!s.run).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+const putSession=s=>{S.habits=[...(S.habits||[]).filter(h=>h.id!==s.id),{...s,u:now()}];save();renderTimer()};
+const secs=s=>s.run.secs+(s.run.since?Math.max(0,Math.floor((now()-s.run.since)/1000)):0);
+const nice=t=>/^\p{L}+$/u.test(t)?t[0]+t.slice(1).toLowerCase():t;
+const label=s=>nice(s.tag)+(s.name?' · '+s.name:'');
+const two=n=>String(n).padStart(2,'0');
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const total=l=>l.reduce((a,s)=>a+s.len,0);
+const clean=t=>t.trim().replace(/^#/,'').replace(/\s+/g,'-').toUpperCase(); // same form as #tags on tasks
+const ago=d=>Math.round((new Date(today+'T00:00')-new Date(d+'T00:00'))/864e5);
+const short=(d,o)=>add(new Date(today+'T00:00'),-d).toLocaleDateString(undefined,o);
+const dayName=d=>d===0?'Today':d===1?'Yesterday':short(d,{weekday:'short',month:'short',day:'numeric'});
+const at=t=>new Date('2000-01-01T'+t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+// Give a new category its own colour if its default one is already used by another category.
+const ownColor=t=>{const used=[...new Set(sessions().map(s=>s.tag))].filter(x=>x!==t).map(color);
+  if(!S.colors?.[t]&&used.includes(color(t))){const c=COLORS.find(c=>!used.includes(c));if(c)(S.colors??={})[t]=c}};
+let view='day',openCat=null,shownDays=2,form=null;
+
+function tick(){
+  const s=running();if(!s)return;
+  const n=secs(s),h=Math.floor(n/3600);
+  $('#clock').textContent=(h?h+':':'')+two(Math.floor(n/60)%60)+':'+two(n%60);
+}
+setInterval(tick,1000);
+
+function renderTimer(){
+  const s=running(),done=saved();
+  $('#live').hidden=!s;$('#idle').hidden=!!s;
+  if(s){
+    $('#live').style.cssText=tint(s.tag);$('#live').classList.toggle('paused',!s.run.since);
+    $('#what').textContent=label(s);$('#state').textContent=s.run.since?'Running':'Paused';$('#pause').textContent=s.run.since?'Pause':'Resume';tick();
+  }
+  const chip=(t,data,text)=>`<button type="button" class="btn chip" style="${tint(t)}" ${data}><span class="dot"></span>${esc(text)}</button>`;
+  $('#cats').innerHTML=[...new Set([...done,...S.tasks].map(k=>k.tag).filter(Boolean))].slice(0,8).map(t=>chip(t,`data-cat="${esc(t)}"`,nice(t))).join('');
+  markCat();
+  const recent=done.filter((x,i)=>done.findIndex(y=>label(y)===label(x))===i).slice(0,3);
+  $('#recent').innerHTML=recent.map(x=>chip(x.tag,`data-rec="${x.id}"`,label(x))).join('');$('#reclab').hidden=!recent.length;
+  chart(done);
+  const dates=[...new Set(done.map(x=>x.date))];
+  $('#sesl').innerHTML=dates.slice(0,shownDays).map(d=>{const l=done.filter(x=>x.date===d);
+    return `<div><div class="dayh${d===today?' now':''}"><span>${dayName(ago(d))}</span><span>${dur(total(l))}</span></div>${l.map(x=>
+      `<button class="ses" data-ses="${x.id}" style="${tint(x.tag)}"><span class="dot"></span><span>${esc(nice(x.tag))}<span class="soft">${x.name?' · '+esc(x.name):''}</span></span><span class="soft">${at(x.time)}</span><span class="len">${dur(x.len)}</span></button>`).join('')}</div>`}).join('')||'<p class="soft">Sessions you record show up here.</p>';
+  $('#older').hidden=dates.length<=shownDays;
+}
+const markCat=()=>document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b.dataset.cat===clean($('#idle').cat.value)));
+
+function chart(done){
+  const wk=view==='week',n=wk?6:7,H=156;
+  const all=done.map(s=>({...s,d:ago(s.date)})).filter(s=>s.d>=0&&s.d<(wk?42:7)),cats=[...new Set(all.map(s=>s.tag))].sort();
+  if(!cats.includes(openCat))openCat=null;
+  const shown=all.filter(s=>!openCat||s.tag===openCat);
+  const parts=l=>cats.map(c=>[c,total(l.filter(s=>s.tag===c))]).filter(p=>p[1]);
+  const cols=[...Array(n).keys()].reverse().map(k=>({k,l:shown.filter(s=>(wk?Math.floor(s.d/7):s.d)===k)}));
+  const max=Math.max(30,...cols.map(c=>total(c.l))),step=[15,30,60,120,240,480,960,1920].find(x=>max/x<=4)||3840,top=Math.ceil(max/step)*step;
+  const read=(t,d)=>`<b>${t}</b><span class="soft">${esc(d)}</span>`,base=read(dur(total(shown)),(openCat?nice(openCat)+', last ':'Last ')+(wk?'6 weeks':'7 days'));
+  $('#read').innerHTML=base;
+  $('#plot').innerHTML=[...Array(top/step+1).keys()].map(i=>`<i style="bottom:${24+i*step/top*H}px"><span>${step<60?i*step+'m':i*step/60+'h'}</span></i>`).join('')+
+    `<div class="bars">${cols.map(({k,l},i)=>{const p=parts(l).reverse(),name=wk?'Week of '+short(k*7+6,{month:'short',day:'numeric'}):dayName(k);
+      return `<button data-i="${i}" class="${k?'':'now'}" aria-label="${esc(name+': '+dur(total(l)))}">${p.map(([c,m],j)=>`<u style="${tint(c)};height:${Math.max(2,m/top*H-(j?2:0))}px"></u>`).join('')}<small>${short(wk?k*7+6:k,wk?{month:'short',day:'numeric'}:{weekday:'short'})}</small></button>`}).join('')}</div>`;
+  // Point at, tab to or tap a bar to read its numbers.
+  document.querySelectorAll('.bars button').forEach((b,i)=>{const {l}=cols[i];
+    b.onpointerenter=b.onfocus=b.onclick=()=>$('#read').innerHTML=read(dur(total(l)),b.ariaLabel.split(': ')[0]+(l.length?' · '+parts(l).map(p=>nice(p[0])+' '+dur(p[1])).join(', '):''));
+    b.onpointerleave=e=>{if(e.pointerType==='mouse')$('#read').innerHTML=base};b.onblur=()=>$('#read').innerHTML=base});
+  document.querySelectorAll('[data-v]').forEach(b=>{b.classList.toggle('quiet',b.dataset.v!==view);b.ariaPressed=b.dataset.v===view});
+  $('#tots').innerHTML=cats.map(c=>{const l=all.filter(s=>s.tag===c),by={};l.forEach(s=>by[s.name||'No type']=(by[s.name||'No type']||0)+s.len);
+    const y=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+    return `<div style="${tint(c)}"><button class="tot" data-tot="${esc(c)}" aria-expanded="${c===openCat}"><span class="dot"></span>${esc(nice(c))}<span style="margin-left:auto">${dur(total(l))}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>${
+      c===openCat?`<div class="split">${y.map(([t,m])=>`<div><span>${esc(t)}</span><span>${dur(m)}</span></div><u style="width:${m/y[0][1]*100}%"></u>`).join('')}</div>`:''}</div>`}).join('');
+}
+
+function startTimer(t,name){
+  if(!t||running())return;
+  const d=new Date();ownColor(t);
+  putSession({id:now(),timer:1,tag:t,name,date:ymd(d),time:two(d.getHours())+':'+two(d.getMinutes()),len:0,run:{secs:0,since:now()}});
+}
+$('#idle').addEventListener('submit',e=>{const f=e.target;startTimer(clean(f.cat.value),f.type.value.trim());f.type.value=''});
+$('#idle').cat.addEventListener('input',markCat);
+$('#pause').onclick=()=>{const s=running();if(s)putSession({...s,run:{secs:secs(s),since:s.run.since?null:now()}})};
+$('#stop').onclick=()=>{const {run,...s}=running()||{};if(run)putSession({...s,len:Math.max(1,Math.round(secs({run})/60))})};
+$('#older').onclick=()=>{shownDays+=7;renderTimer()};
+$('#addses').onclick=()=>{const d=new Date();openForm({tag:'',name:'',date:today,time:two(d.getHours())+':'+two(d.getMinutes()),len:30})};
+$('.timer').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const {cat,rec,ses,v,tot}=b.dataset,find=id=>sessions().find(s=>s.id==id);
+  if(cat){$('#idle').cat.value=nice(cat);markCat()}
+  if(rec){const s=find(rec);startTimer(s.tag,s.name)}
+  if(ses)openForm({...find(ses)});
+  if(v){view=v;chart(saved())}
+  if(tot){openCat=openCat===tot?null:tot;chart(saved())}
+});
+
+// Add, edit and delete a session. Adding and deleting ask first.
+function openForm(s){form=s;drawForm('edit');$('#sesd').showModal()}
+function drawForm(step){
+  const s=form,d=ago(s.date),when=d<2?dayName(d).toLowerCase():'on '+dayName(d);form.step=step;
+  $('#sesf').innerHTML=step==='edit'?`<h2 style="margin:0">${s.id?'Edit session':'Add session'}</h2>
+    <label>Category<input name="tag" list="tagl" value="${esc(nice(s.tag))}" required autocomplete="off"></label><datalist id="tagl">${[...new Set([...sessions(),...S.tasks].map(k=>k.tag).filter(Boolean))].map(t=>`<option value="${esc(nice(t))}">`).join('')}</datalist>
+    <label>Type (optional)<input name="name" value="${esc(s.name)}" autocomplete="off"></label>
+    <label>Date<input name="date" type="date" max="${today}" value="${s.date}" required></label>
+    <div class="two"><label>Started at<input name="time" type="time" value="${s.time}" required></label><label>Minutes<input name="len" type="number" min="1" max="1440" value="${s.len}" required></label></div>
+    <div class="r">${s.id?'<button class="btn" type="button" data-f="del">Delete</button>':''}<button class="btn end" type="button" data-f="close">Cancel</button><button class="btn pri">${s.id?'Save':'Continue'}</button></div>`
+  :`<h2 style="margin:0">${step==='add'?`Add ${dur(s.len)} of ${esc(nice(s.tag))} ${when}?`:`Delete this ${dur(s.len)} session?`}</h2><p>${esc(label(s))}, ${when} at ${at(s.time)}</p>
+    <div class="two"><button class="btn" type="button" data-f="back">Go back</button><button class="btn pri">${step==='add'?'Add':'Delete'}</button></div>`;
+}
+$('#sesf').addEventListener('click',e=>{const a=e.target.dataset.f;
+  if(a==='close')$('#sesd').close();
+  if(a==='back')drawForm('edit');
+  if(a==='del'){form={...sessions().find(s=>s.id===form.id)};if(form.id)drawForm('del');else $('#sesd').close()}});
+$('#sesf').addEventListener('submit',e=>{
+  const f=e.target,{step,...s}=form;
+  if(step==='edit'){
+    const t=clean(f.tag.value);if(!t)return;
+    Object.assign(form,{tag:t,name:f.elements.name.value.trim(),date:f.date.value,time:f.time.value,len:+f.len.value});
+    if(!form.id)return drawForm('add');
+    const {step:_,...x}=form;ownColor(t);putSession(x);
+  }else if(step==='add'){ownColor(s.tag);putSession({...s,id:now(),timer:1})}
+  else{S.habits=S.habits.filter(h=>h.id!==s.id);(S.del??={})['h'+s.id]=now();save();renderTimer()}
+  $('#sesd').close();
+});
+
 // --- Sync: merge this device with the cloud copy, then upload the result ---
 const sb=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,pushT=null,msg='',err='';
@@ -392,7 +572,7 @@ function authUI(){
 }
 const sf=$('#setf');
 $('#setb').onclick=()=>{
-  const tags=[...new Set(S.tasks.map(k=>k.tag).filter(Boolean))].sort();
+  const tags=[...new Set([...S.tasks,...sessions()].map(k=>k.tag).filter(Boolean))].sort();
   $('#tagc').innerHTML=tags.length?'<b style="font-weight:500;color:var(--soft)">Tag colours</b>'+tags.map(t=>`<label>${tag(t)}<input type="color" data-tag="${esc(t)}" value="${color(t)}"></label>`).join(''):'';
   for(const k in O)if(sf[k])sf[k].type==='checkbox'?sf[k].checked=O[k]:sf[k].value=O[k];$('#setd').showModal()};
 $('#setx').onclick=()=>$('#setd').close();
@@ -408,7 +588,8 @@ $('#sync').onclick=()=>{authUI();$('#dlg').showModal()};
 $('#auth').addEventListener('click',async e=>{
   const a=e.target.dataset.a;if(!a)return;
   if(a==='close')return $('#dlg').close();
-  if(a==='out'){await pull();backup();await sb.auth.signOut();S=blank();store();render();return authUI()}
+  if(a==='out'){await pull();while(busy)await busy;if(err)return authUI(); // never clear this device before everything is in the cloud
+    backup();await sb.auth.signOut();S=blank();store();render();return authUI()}
   if(a==='now'){status('Syncing…');await pull();return authUI()}
   const f=e.target.form;if(!f.reportValidity())return;e.preventDefault();
   const cred={email:f.email.value.trim(),password:f.pw.value};
