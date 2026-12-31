@@ -463,6 +463,14 @@ const at=t=>new Date('2000-01-01T'+t).toLocaleTimeString([],{hour:'numeric',minu
 // Give a new category its own colour if its default one is already used by another category.
 const ownColor=t=>{const used=allCats().filter(x=>x!==t).map(color);
   if(!S.colors?.[t]&&used.includes(color(t))){const c=COLORS.find(c=>!used.includes(c));if(c)(S.colors??={})[t]=c}};
+// Types get their own colours, in the order they were first used. The one closest to the category's colour is left out
+// and the next closest goes last, so a type never looks like its category. Later types are grey.
+const TYPES=['#bd5833','#9e5cad','#37abca','#558a49','#e07398','#4678cc','#b09c11'];
+const typeColors=t=>{
+  const far=c=>[1,3,5].reduce((n,i)=>n+(parseInt(c.slice(i,i+2),16)-parseInt(color(t).slice(i,i+2),16))**2,0),[a,b]=[...TYPES].sort((x,y)=>far(x)-far(y));
+  const pal=[...TYPES.filter(c=>c!==a&&c!==b),b],used=saved().filter(s=>s.tag===t&&s.name).sort((x,y)=>x.id-y.id).map(s=>s.name);
+  return new Map([...new Set([...used,...allTypes(t)].map(n=>show(t,n).toLowerCase()))].map((n,i)=>[n,pal[i]||'var(--edge)']));
+};
 let view='day',openCat=null,shownDays=2,form=null,pickCat=null,pickType='',editing=false;
 
 function tick(){
@@ -480,14 +488,14 @@ function renderTimer(){
     $('#live').style.cssText=tint(s.tag);$('#live').classList.toggle('paused',!s.run.since);
     $('#what').textContent=label(s);$('#state').textContent=s.run.since?'Running':'Paused';$('#pause').textContent=s.run.since?'Pause':'Resume';tick();
   }
-  const chip=(t,data,text)=>`<button type="button" class="btn chip" style="${tint(t)}" ${data}><span class="dot"></span>${esc(text)}</button>`;
+  const chip=(t,data,text,c=color(t))=>`<button type="button" class="btn chip" style="--c:${c}" ${data}><span class="dot"></span>${esc(text)}</button>`;
   const list=cats();
   if(!list.includes(pickCat)){pickCat=[...done.map(x=>x.tag),...list].find(t=>list.includes(t))||null;pickType=''}
-  const tl=pickCat?types(pickCat):[];if(!tl.includes(pickType))pickType='';
+  const tl=pickCat?types(pickCat):[],tc=pickCat&&typeColors(pickCat);if(!tl.includes(pickType))pickType='';
   if(!list.length)editing=false;
   const plus=(d,t)=>`<button type="button" class="btn" data-new="${d}" aria-label="${t}">${d==='cat'&&!list.length?'+ Add a category':'+'}</button>`;
   $('#cats').innerHTML=list.map(t=>chip(t,`data-cat="${esc(t)}" aria-pressed="${t===pickCat}"`,show(t))).join('')+plus('cat','Add a category');
-  $('#types').innerHTML=pickCat?tl.map(n=>chip(pickCat,`data-type="${esc(n)}" aria-pressed="${n===pickType}"`,show(pickCat,n))).join('')+plus('type','Add a type'):'';
+  $('#types').innerHTML=pickCat?tl.map(n=>chip(pickCat,`data-type="${esc(n)}" aria-pressed="${n===pickType}"`,show(pickCat,n),tc.get(show(pickCat,n).toLowerCase()))).join('')+plus('type','Add a type'):'';
   $('#typeh').hidden=!pickCat;$('#go').disabled=!pickCat||editing;$('#lists').hidden=!list.length;$('#lists').textContent=editing?'Done':'Edit';$('#ehint').hidden=!editing;$('.timer').classList.toggle('editing',editing);
   if(pickCat)$('#typeh').textContent=`${show(pickCat)} type (optional)`;
   const recent=done.filter((x,i)=>list.includes(x.tag)&&!items.get(idOf(x.tag,x.name))?.hide&&done.findIndex(y=>label(y)===label(x))===i).slice(0,3);
@@ -517,10 +525,10 @@ function chart(done){
     bars=span<=14?byDay(span):span<=84?byWeek(Math.ceil(span/7)):n>24?[...Array(y-first.slice(0,4)+1).keys()].map(i=>{const k=String(+first.slice(0,4)+i);return{name:k,small:k,has:s=>s.date.startsWith(k)}}):months(n);
   }
   days=Math.min(days,span); // days before you started tracking don't pull the average down
-  // Bars are split by category, or by type when one category is picked. Types take colours in the order they were first used.
+  // Bars are split by category, or by type when one category is picked.
   const typeOf=s=>s.name?show(s.tag,s.name).toLowerCase():'',shown=mine.filter(s=>s.d<days);
-  const order=[...new Set([...mine].sort((a,b)=>a.id-b.id).map(typeOf).filter(Boolean))],pal=openCat?[color(openCat),...COLORS.filter(c=>c!==color(openCat))]:[];
-  const groups=openCat?[...order,''].map((k,i)=>({k,name:k?show(openCat,mine.find(s=>typeOf(s)===k).name):'No type',c:k&&pal[i]||'var(--edge)',has:s=>typeOf(s)===k}))
+  const order=[...new Set([...mine].sort((a,b)=>a.id-b.id).map(typeOf).filter(Boolean))],tc=openCat&&typeColors(openCat);
+  const groups=openCat?[...order,''].map(k=>({k,name:k?show(openCat,mine.find(s=>typeOf(s)===k).name):'No type',c:tc.get(k)||'var(--edge)',has:s=>typeOf(s)===k}))
     :catsAll.map(k=>({k,name:show(k),c:color(k),has:s=>s.tag===k}));
   const parts=l=>groups.map(g=>({...g,m:total(l.filter(g.has))})).filter(g=>g.m);
   const cols=bars.map(b=>({...b,l:shown.filter(b.has)}));
