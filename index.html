@@ -563,6 +563,12 @@ function openForm(s,step='edit'){form=s;drawForm(step);$('#sesd').showModal()}
 const options=(l,cur,f)=>[...(cur&&!l.includes(cur)?[cur]:[]),...l.filter(x=>x===cur||!cur||!same(f(x),f(cur)))].map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(f(x))}</option>`).join('');
 const typeOptions=(t,cur)=>'<option value="">No type</option>'+options(types(t),cur,n=>show(t,n));
 function drawForm(step){
+  if(step==='remove'){
+    const t=form.tag,had=total(saved().filter(s=>s.tag===t));form.step=step;
+    $('#sesf').innerHTML=`<h2 style="margin:0">Remove ${esc(show(t))} from the timer?</h2><p>${had?`The ${dur(had)} you recorded stays in your sessions and stats. `:''}You can bring it back by adding the same name.</p>
+      <div class="two"><button class="btn" type="button" data-f="keep">Go back</button><button class="btn pri">Remove</button></div>`;
+    return;
+  }
   if(step==='item'||step==='join'){
     const {kind,tag:t,name:n}=form,old=t?show(t,n):'';form.step=step;
     $('#sesf').innerHTML=step==='join'?`<h2 style="margin:0">Join ${esc(old)} with ${esc(form.to)}?</h2><p>Their time is added together under ${esc(form.to)}. You can't split them again later.</p>
@@ -586,12 +592,14 @@ function drawForm(step){
 $('#sesf').addEventListener('click',e=>{const a=e.target.dataset.f;
   if(a==='close')$('#sesd').close();
   if(a==='back')drawForm('edit');
-  if(a==='hide'){sameType(form).forEach(n=>setItem(form.tag,n,{hide:true}));save();renderTimer();$('#sesd').close()}
+  if(a==='keep')drawForm('item');
+  if(a==='hide')form.kind==='cat'?drawForm('remove'):removeItem(); // a category asks first
   if(a==='del'){form={...sessions().find(s=>s.id===form.id)};if(form.id)drawForm('del');else $('#sesd').close()}});
 $('#sesf').addEventListener('change',e=>{if(e.target.name==='tag')e.target.form.elements.name.innerHTML=typeOptions(e.target.value,'')});
 $('#sesf').addEventListener('input',e=>e.target.setCustomValidity(''));
 // Every stored name behind one type button (more than one after a join), or '' for a category.
 const sameType=({tag:t,name:n})=>n?allTypes(t).filter(x=>same(show(t,x),show(t,n))):[''];
+function removeItem(){sameType(form).forEach(n=>setItem(form.tag,n,{hide:true}));save();renderTimer();$('#sesd').close()}
 function saveItem(inp){
   const f=form,v=f.step==='join'?f.to:inp.value.trim().replace(/\s+/g,' ');if(!v)return false;
   const cat=f.kind==='cat',t=cat?f.tag:pickCat,all=cat?allCats():allTypes(t),text=x=>cat?show(x):show(t,x),hit=all.filter(x=>same(text(x),v));
@@ -611,6 +619,7 @@ function saveItem(inp){
   save();renderTimer();return true;
 }
 $('#sesf').addEventListener('submit',e=>{
+  if(form.step==='remove')return removeItem();
   if(form.step==='item'||form.step==='join'){if(saveItem(e.target.elements.label))$('#sesd').close();return}
   const f=e.target,{step,...s}=form;
   if(step==='edit'){
