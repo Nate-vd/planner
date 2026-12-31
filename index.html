@@ -93,6 +93,7 @@ dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
 #msg{color:var(--soft);margin:0}
 #setf{display:grid;gap:14px}
 #setf label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#setf b{font-weight:500;color:var(--soft)}
 #setf .tag{margin:0;font-size:.9rem}
 #setf select{height:40px;padding:0 8px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 #setf input[type=color]{flex:none;width:44px;height:32px;padding:2px;border:1px solid var(--line)}
@@ -204,6 +205,8 @@ dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
   <label>Theme<select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Match device</option></select></label>
   <label>Hide finished tasks<input type="checkbox" name="hide"></label>
   <label>Move unfinished tasks to today<input type="checkbox" name="roll"></label>
+  <b>Timer</b>
+  <label>New day starts at<select name="day"><option value="0">Midnight</option><option value="1">1 AM</option><option value="2">2 AM</option><option value="3">3 AM</option><option value="4">4 AM</option><option value="5">5 AM</option><option value="6">6 AM</option></select></label>
   <label>Check my timer after<select name="limit"><option value="0">Off</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label>
   <div id="tagc"></div>
   <button class="btn" type="button" id="setx">Close</button>
@@ -216,7 +219,7 @@ dialog h2{margin:0 0 14px;font-size:1.1rem;font-weight:600}
 const SUPABASE_URL='https://ptpzjoulcossnpnnhwha.supabase.co',SUPABASE_KEY='sb_publishable_JhMCoEme8yGbCdLpbi2gjg_ttlTIE9L';
 const KEY='planner',NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 // Settings are per device (text size on the phone can differ from the Mac).
-let O={s:'1',theme:'dark',hide:false,roll:true,limit:'1'};
+let O={s:'1',theme:'dark',hide:false,roll:true,limit:'1',day:'4'};
 try{Object.assign(O,JSON.parse(localStorage.getItem('planner-settings')))}catch(e){}
 O.theme||='dark'; // older versions saved '' for match device
 const applySettings=()=>{const r=document.documentElement;r.style.setProperty('--s',O.s);r.dataset.theme=O.theme;
@@ -415,7 +418,7 @@ function end(){
 document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end()});
 // A new day started while the planner was open: reload so 'today', the view and rollover all move on.
 // Waits if you're in the middle of dragging or typing.
-const newDay=()=>{if(ymd(new Date())!==today&&!drag&&!document.activeElement?.matches('input'))location.reload()};
+const newDay=()=>{if(timerDay()!==drawnDay)renderTimer();if(ymd(new Date())!==today&&!drag&&!document.activeElement?.matches('input'))location.reload()};
 setInterval(newDay,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});addEventListener('focus',newDay);
 // If the app is left mid-drag, drop nothing and tidy up.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)end()});
@@ -432,7 +435,10 @@ const sessions=()=>(S.habits||[]).filter(h=>h.timer);
 const running=()=>sessions().filter(s=>s.run).sort((a,b)=>b.id-a.id)[0];
 // Sessions of a removed category stay stored but are left out here, so out of the list and stats, until it is added again.
 const gone=t=>!!items.get(idOf(t))?.hide;
-const saved=()=>sessions().filter(s=>!s.run&&!gone(s.tag)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+// date becomes the day it counts toward: a start before the 'New day starts at' hour belongs to the day before. What is stored keeps the real date.
+const saved=()=>sessions().filter(s=>!s.run&&!gone(s.tag)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(s=>({...s,date:dayOf(s.date,s.time)}));
+const dayOf=(d,t)=>+t.slice(0,2)<+O.day?ymd(add(new Date(d+'T00:00'),-1)):d;
+const timerDay=()=>{const d=new Date();return dayOf(ymd(d),two(d.getHours()))}; // today, as the timer counts it
 const putSession=s=>{S.habits=[...(S.habits||[]).filter(h=>h.id!==s.id),{...s,u:now()}];save();renderTimer()};
 const secs=s=>s.run.secs+(s.run.since?Math.max(0,Math.floor((now()-s.run.since)/1000)):0);
 const nice=t=>/^\p{L}+$/u.test(t)?t[0]+t.slice(1).toLowerCase():t;
@@ -456,9 +462,9 @@ const two=n=>String(n).padStart(2,'0');
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const total=l=>l.reduce((a,s)=>a+s.len,0);
 const clean=t=>t.trim().replace(/^#/,'').replace(/\s+/g,'-').toUpperCase(); // same form as #tags on tasks
-const ago=d=>Math.round((new Date(today+'T00:00')-new Date(d+'T00:00'))/864e5);
-const short=(d,o)=>add(new Date(today+'T00:00'),-d).toLocaleDateString(undefined,o);
-const dayName=d=>d===0?'Today':d===1?'Yesterday':short(d,{weekday:'short',month:'short',day:'numeric'});
+const ago=(d,from=timerDay())=>Math.round((new Date(from+'T00:00')-new Date(d+'T00:00'))/864e5);
+const short=(d,o,from=timerDay())=>add(new Date(from+'T00:00'),-d).toLocaleDateString(undefined,o);
+const dayName=(d,from)=>d===0?'Today':d===1?'Yesterday':short(d,{weekday:'short',month:'short',day:'numeric'},from);
 const at=t=>new Date('2000-01-01T'+t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 // Give a new category its own colour if its default one is already used by another category.
 const ownColor=t=>{const used=allCats().filter(x=>x!==t).map(color);
@@ -471,7 +477,7 @@ const typeColors=t=>{
   const pal=[...TYPES.filter(c=>c!==a&&c!==b),b],used=saved().filter(s=>s.tag===t&&s.name).sort((x,y)=>x.id-y.id).map(s=>s.name);
   return new Map([...new Set([...used,...allTypes(t)].map(n=>show(t,n).toLowerCase()))].map((n,i)=>[n,pal[i]||'var(--edge)']));
 };
-let view='day',openCat=null,shownDays=2,form=null,pickCat=null,pickType='',editing=false;
+let drawnDay,view='day',openCat=null,shownDays=2,form=null,pickCat=null,pickType='',editing=false;
 
 function tick(){
   const s=running();if(!s)return;
@@ -482,7 +488,7 @@ setInterval(tick,1000);
 
 function renderTimer(){
   readItems();
-  const s=running(),done=saved();
+  const s=running(),done=saved();drawnDay=timerDay();
   $('#live').hidden=!s;$('#idle').hidden=!!s;
   if(s){
     $('#live').style.cssText=tint(s.tag);$('#live').classList.toggle('paused',!s.run.since);
@@ -503,7 +509,7 @@ function renderTimer(){
   chart(done);
   const dates=[...new Set(done.map(x=>x.date))];
   $('#sesl').innerHTML=dates.slice(0,shownDays).map(d=>{const l=done.filter(x=>x.date===d);
-    return `<div><div class="dayh${d===today?' now':''}"><span>${dayName(ago(d))}</span><span>${dur(total(l))}</span></div>${l.map(x=>
+    return `<div><div class="dayh${d===timerDay()?' now':''}"><span>${dayName(ago(d))}</span><span>${dur(total(l))}</span></div>${l.map(x=>
       `<button class="ses" data-ses="${x.id}" style="${tint(x.tag)}"><span class="dot"></span><span>${esc(show(x.tag))}<span class="soft">${x.name?' · '+esc(show(x.tag,x.name)):''}</span></span><span class="soft">${at(x.time)}</span><span class="len">${dur(x.len)}</span></button>`).join('')}</div>`}).join('')||'<p class="soft">Sessions you record show up here.</p>';
   $('#older').hidden=dates.length<=shownDays;
 }
@@ -511,7 +517,7 @@ function chart(done){
   const H=156,md={month:'short',day:'numeric'},past=done.map(s=>({...s,d:ago(s.date)})).filter(s=>s.d>=0);
   const catsAll=[...new Set(past.map(s=>s.tag))].sort(byLabel());
   if(!catsAll.includes(openCat))openCat=null;
-  const y=+today.slice(0,4),m=+today.slice(5,7)-1,mine=past.filter(s=>!openCat||s.tag===openCat),first=mine.length?mine[mine.length-1].date:today,span=ago(first)+1;
+  const now=timerDay(),y=+now.slice(0,4),m=+now.slice(5,7)-1,mine=past.filter(s=>!openCat||s.tag===openCat),first=mine.length?mine[mine.length-1].date:now,span=ago(first)+1;
   const months=n=>[...Array(n).keys()].reverse().map(i=>{const d=new Date(y,m-i,1),k=ymd(d).slice(0,7);
     return{name:d.toLocaleDateString(undefined,{month:'long',year:'numeric'}),small:d.toLocaleDateString(undefined,{month:'short'}),has:s=>s.date.startsWith(k)}});
   const byDay=n=>[...Array(n).keys()].reverse().map(k=>({name:dayName(k),small:short(k,n>7?{day:'numeric'}:{weekday:'short'}),has:s=>s.d===k}));
@@ -615,7 +621,7 @@ function drawForm(step){
       <div class="r">${old?'<button class="btn" type="button" data-f="hide">Remove</button>':''}<button class="btn end" type="button" data-f="close">Cancel</button><button class="btn pri">${old?'Save':'Add'}</button></div>`;
     return;
   }
-  const s=form,d=ago(s.date),when=d<2?dayName(d).toLowerCase():'on '+dayName(d);form.step=step;
+  const s=form,d=ago(s.date,today),when=d<2?dayName(d,today).toLowerCase():'on '+dayName(d,today);form.step=step;
   $('#sesf').innerHTML=step==='edit'?`<h2 style="margin:0">${s.id?'Edit session':'Add session'}</h2>
     <label>Category<select name="tag">${options(cats(),s.tag,t=>show(t))}</select></label>
     <label>Type (optional)<select name="name">${typeOptions(s.tag,s.name)}</select></label>
@@ -705,7 +711,7 @@ function authUI(){
 const sf=$('#setf');
 $('#setb').onclick=()=>{
   const tags=[...new Set([...S.tasks,...timerLists()].map(k=>k.tag).filter(Boolean))].sort();
-  $('#tagc').innerHTML=tags.length?'<b style="font-weight:500;color:var(--soft)">Tag colours</b>'+tags.map(t=>`<label>${tag(t)}<input type="color" data-tag="${esc(t)}" value="${color(t)}"></label>`).join(''):'';
+  $('#tagc').innerHTML=tags.length?'<b>Tag colours</b>'+tags.map(t=>`<label>${tag(t)}<input type="color" data-tag="${esc(t)}" value="${color(t)}"></label>`).join(''):'';
   for(const k in O)if(sf[k])sf[k].type==='checkbox'?sf[k].checked=O[k]:sf[k].value=O[k];$('#setd').showModal()};
 $('#setx').onclick=()=>$('#setd').close();
 sf.addEventListener('input',e=>{const t=e.target.dataset.tag;if(!t)return;(S.colors??={})[t]=e.target.value;e.target.previousElementSibling.style.cssText=tint(t);save();render()});
