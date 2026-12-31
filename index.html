@@ -421,11 +421,13 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.card'))e.preve
 // already syncs that list item by item, so a device still running an old version can't drop recorded time.
 // tag = category and name = optional type, copied into each session, so changing or deleting tasks never touches them.
 // The timer's own lists of categories and types are whatever the sessions use, plus list:1 items for ones added, renamed
-// (label) or removed (hide). Those only change what is shown: sessions are never rewritten or deleted by them.
+// (label) or removed (hide). Those only change what is shown: sessions are never rewritten or erased by them.
 // While running, run = {secs counted so far, since: when it last started, or null when paused}.
 const sessions=()=>(S.habits||[]).filter(h=>h.timer);
 const running=()=>sessions().filter(s=>s.run).sort((a,b)=>b.id-a.id)[0];
-const saved=()=>sessions().filter(s=>!s.run).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+// Sessions of a removed category stay stored but are left out here, so out of the list and stats, until it is added again.
+const gone=t=>!!items.get(idOf(t))?.hide;
+const saved=()=>sessions().filter(s=>!s.run&&!gone(s.tag)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
 const putSession=s=>{S.habits=[...(S.habits||[]).filter(h=>h.id!==s.id),{...s,u:now()}];save();renderTimer()};
 const secs=s=>s.run.secs+(s.run.since?Math.max(0,Math.floor((now()-s.run.since)/1000)):0);
 const nice=t=>/^\p{L}+$/u.test(t)?t[0]+t.slice(1).toLowerCase():t;
@@ -438,7 +440,7 @@ const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
 const byLabel=t=>(a,b)=>(t?show(t,a):show(a)).localeCompare(t?show(t,b):show(b));
 const allCats=()=>[...new Set(timerLists().map(h=>h.tag))].sort(byLabel());
 const allTypes=t=>[...new Set(timerLists().filter(h=>h.tag===t&&h.name).map(h=>h.name))].sort(byLabel(t));
-const cats=()=>allCats().filter(t=>!items.get(idOf(t))?.hide);
+const cats=()=>allCats().filter(t=>!gone(t));
 // Types joined under one label count as one.
 const types=t=>allTypes(t).filter(n=>!items.get(idOf(t,n))?.hide).filter((n,i,l)=>l.findIndex(x=>same(show(t,x),show(t,n)))===i);
 const setItem=(t,n,o)=>{const id=idOf(t,n),x={...items.get(id),id,list:1,tag:t,name:n,...o,u:now()};S.habits=[...(S.habits||[]).filter(h=>h.id!==id),x];items.set(id,x)};
@@ -541,7 +543,8 @@ function startTimer(t,name){
 $('#idle').addEventListener('submit',()=>{if(!editing)startTimer(pickCat,pickType)});
 $('#lists').onclick=()=>{editing=!editing;renderTimer()};
 $('#pause').onclick=()=>{const s=running();if(s)putSession({...s,run:{secs:secs(s),since:s.run.since?null:now()}})};
-$('#stop').onclick=()=>{const {run,...s}=running()||{};if(run)putSession({...s,len:Math.max(1,Math.round(secs({run})/60))})};
+$('#stop').onclick=()=>{const {run,...s}=running()||{};if(run&&gone(s.tag))setItem(s.tag,'',{hide:false}); // removed on another device meanwhile: don't hide new time
+  if(run)putSession({...s,len:Math.max(1,Math.round(secs({run})/60))})};
 $('#older').onclick=()=>{shownDays+=7;renderTimer()};
 $('#addses').onclick=()=>{if(!pickCat)return openForm({kind:'cat'},'item');const d=new Date();openForm({tag:pickCat,name:pickType,date:today,time:two(d.getHours())+':'+two(d.getMinutes()),len:30})};
 $('.timer').addEventListener('click',e=>{
@@ -564,8 +567,10 @@ const options=(l,cur,f)=>[...(cur&&!l.includes(cur)?[cur]:[]),...l.filter(x=>x==
 const typeOptions=(t,cur)=>'<option value="">No type</option>'+options(types(t),cur,n=>show(t,n));
 function drawForm(step){
   if(step==='remove'){
-    const t=form.tag,had=total(saved().filter(s=>s.tag===t));form.step=step;
-    $('#sesf').innerHTML=`<h2 style="margin:0">Remove ${esc(show(t))} from the timer?</h2><p>${had?`The ${dur(had)} you recorded stays in your sessions and stats. `:''}You can bring it back by adding the same name.</p>
+    const {kind,tag:t,name:n}=form,names=sameType(form),cat=kind==='cat',had=total(saved().filter(s=>s.tag===t&&(cat||names.includes(s.name))));form.step=step;
+    $('#sesf').innerHTML=`<h2 style="margin:0">Remove ${esc(show(t,n))}${cat?'':' from '+esc(show(t))}?</h2><p>${cat
+      ?(had?`Its sessions (${dur(had)}) disappear from your list and stats, including the totals. `:'')+'Nothing is erased: adding the same name brings it all back.'
+      :(had?`The ${dur(had)} you recorded stays in your ${esc(show(t))} stats. `:'')+'Adding the same name brings the button back.'}</p>
       <div class="two"><button class="btn" type="button" data-f="keep">Go back</button><button class="btn pri">Remove</button></div>`;
     return;
   }
@@ -575,7 +580,7 @@ function drawForm(step){
       <div class="two"><button class="btn" type="button" data-f="close">Cancel</button><button class="btn pri">Join</button></div>`
     :`<h2 style="margin:0">${old?'Edit '+esc(old):kind==='cat'?'Add a category':'Add a type for '+esc(show(pickCat))}</h2>
       <label>Name<input name="label" value="${esc(old)}" placeholder="${kind==='cat'?'Like Italian':'Like reading'}" maxlength="40" required autocomplete="off"></label>
-      ${old?'<p>Renaming also changes how past sessions show. Removing only takes the button away: your recorded time stays, and adding the same name brings it back.</p>':''}
+      ${old?'<p>Renaming also changes how past sessions show.</p>':''}
       <div class="r">${old?'<button class="btn" type="button" data-f="hide">Remove</button>':''}<button class="btn end" type="button" data-f="close">Cancel</button><button class="btn pri">${old?'Save':'Add'}</button></div>`;
     return;
   }
@@ -593,7 +598,7 @@ $('#sesf').addEventListener('click',e=>{const a=e.target.dataset.f;
   if(a==='close')$('#sesd').close();
   if(a==='back')drawForm('edit');
   if(a==='keep')drawForm('item');
-  if(a==='hide')form.kind==='cat'?drawForm('remove'):removeItem(); // a category asks first
+  if(a==='hide')drawForm('remove');
   if(a==='del'){form={...sessions().find(s=>s.id===form.id)};if(form.id)drawForm('del');else $('#sesd').close()}});
 $('#sesf').addEventListener('change',e=>{if(e.target.name==='tag')e.target.form.elements.name.innerHTML=typeOptions(e.target.value,'')});
 $('#sesf').addEventListener('input',e=>e.target.setCustomValidity(''));
